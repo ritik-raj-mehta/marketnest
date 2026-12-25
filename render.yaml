@@ -1,0 +1,33 @@
+services:
+  - type: web
+    name: marketnest-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm --workspace=@marketnest/contracts run build && npm --workspace=@marketnest/api run build
+    startCommand: npm --workspace=@marketnest/api run prisma:migrate:deploy && npm --workspace=@marketnest/api run start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "1"
+      - key: PRISMA_POOL_MAX
+        value: "5"
+      - key: PAYMENTS_MODE
+        value: simulator
+      - key: STORAGE_MODE
+        value: seed_only
+      - key: EMAIL_MODE
+        value: blocked
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_DATABASE_URL
+        sync: false
+      - key: BETTER_AUTH_SECRET
+        sync: false
+      - key: CSRF_SECRET
+        sync: false
+      - key: APP_URL
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false

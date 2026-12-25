@@ -8,11 +8,18 @@
     "apps/*"
   ],
   "scripts": {
+    "db:dev": "node scripts/local-pg.mjs dev",
     "dev:api": "npm --workspace=@marketnest/api run dev",
     "dev:web": "npm --workspace=@marketnest/web run dev",
     "build": "npm --workspace=@marketnest/contracts run build && npm --workspace=@marketnest/api run build && npm --workspace=@marketnest/web run build",
-    "test:unit": "npm --workspace=@marketnest/contracts run test",
-    "typecheck": "npm --workspace=@marketnest/contracts run typecheck"
+    "typecheck": "npm --workspace=@marketnest/contracts run typecheck && npm --workspace=@marketnest/api run typecheck && npm --workspace=@marketnest/web run typecheck",
+    "test:unit": "npm --workspace=@marketnest/contracts run test && npm --workspace=@marketnest/web run test",
+    "test:api": "node scripts/run-with-local-pg.mjs test -- cmd /c \"npx --workspace=@marketnest/api prisma migrate deploy && npm --workspace=@marketnest/api run test\""
+  },
+  "devDependencies": {
+    "jsdom": "^26.1.0",
+    "typescript": "^5.9.2",
+    "vitest": "^4.1.12"
   },
   "engines": {
     "node": ">=22.0.0"

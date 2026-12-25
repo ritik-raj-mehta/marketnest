@@ -1,0 +1,25 @@
+name: MarketNest Verification (Manual Trigger)
+
+# Triggered manually via workflow_dispatch so private repository CI minutes
+# are never consumed unexpectedly on routine pushes.
+on:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - run: npm ci
+      - run: npm --workspace=@marketnest/contracts run typecheck
+      - run: npm --workspace=@marketnest/contracts run build
+      - run: npm --workspace=@marketnest/contracts run test
+      - run: npm --workspace=@marketnest/api run typecheck
+      - run: npm --workspace=@marketnest/api run build
+      - run: npm --workspace=@marketnest/web run typecheck
+      - run: npm --workspace=@marketnest/web run test
+      - run: npm --workspace=@marketnest/web run build

@@ -33,25 +33,31 @@ Build **MarketNest**, a multi-vendor e-commerce marketplace with individual sell
 - **Local PostgreSQL Strategy:** System PostgreSQL (`psql`/`pg_ctl`) is not installed on this Windows machine; Plan is to wire a local `embedded-postgres` dev/test harness (`scripts/`) without Docker or admin elevation, using separate `marketnest_dev` and `marketnest_test` databases.
 
 ## 5. Current Phase, Active Task & Next Task
-- **Current Phase:** Phase 2 — Technical Foundation (Tasks 2.1–2.3 complete)
-- **Active Task:** Configure Prisma 7 schema & PostgreSQL migration, local `embedded-postgres` dev/test harness, and Express modular foundation (`env` validation rejecting live keys, redacted logger, CSRF/origin, durable PG rate limiter, `/healthz` & `/readyz`, lease-based PG job runner, and unit/integration tests).
+- **Current Phase:** Phase 2 — Technical Foundation (Task 2.4 complete; Phase 2 complete)
+- **Active Task:** Scaffold Next.js App Router frontend (`apps/web`), original MarketNest design system, accessible UI primitives, same-origin `/api/*` BFF proxy, Testing Library + Playwright verification, deploy-ready `render.yaml`/`vercel.json`, and manual-dispatch CI workflow.
 - **Completed Features:**
   - Phase 0: Environment inspection, Git init (`main`), handover files, zero-spend cost verification.
   - Phase 1: Architecture, domain model, permissions matrix, threat model, security, payments, and deployment docs.
-  - Phase 2 (Task 2.1): Root npm workspace, `tsconfig.base.json`, and `@marketnest/contracts` (14 unit tests passing).
-  - Phase 2 (Task 2.2): Prisma 7 schema (42 models covering all 31 domain entities + auth/controls), SQL migration with stock `CHECK` constraints and GIN `tsvector` search index + trigger, and `embedded-postgres` local dev/test harness.
-  - Phase 2 (Task 2.3): Express 5 core foundation, startup config rejecting `rzp_live_*`, structured redacted logger, security headers, exact Origin + HMAC CSRF, PostgreSQL rate limiter, lease-based job runner, graceful shutdown, and 10 passing unit/PostgreSQL integration tests.
-- **Exact Next Task:** **Phase 2 (Task 2.4):** Scaffold Next.js App Router frontend (`apps/web`), original MarketNest design system (stone/forest/terracotta craft palette, accessible UI primitives, responsive navigation), same-origin `/api/*` BFF proxy with cold-start handling, Testing Library + Playwright setup, `render.yaml`/`vercel.json` deploy-ready configs, and manual-dispatch `.github/workflows/ci.yml`.
+  - Phase 2: Workspace + `@marketnest/contracts` (`14/14` unit tests), Prisma 7 schema + migration + local PG harness (`10/10` API tests), Next.js 16 frontend + BFF proxy + design system (`3/3` unit/component tests + `2/2` Playwright desktop/mobile smoke tests), `render.yaml`, `vercel.json`, and manual-dispatch `.github/workflows/ci.yml`.
+- **Exact Next Task:** **Phase 3 — Early Hosting Proof / Verification:** Verify whether Vercel Hobby, Render Free, and Neon Free accounts are available and zero-spend verified (or document exact provisioning gate/blocker) and verify same-origin proxy + cookie + CSRF behavior end-to-end before proceeding to Phase 4 (Identity, Better Auth, TOTP MFA & Shop RBAC).
 
 ## 6. Important File Paths
 - [package.json](package.json)
 - [tsconfig.base.json](tsconfig.base.json)
+- [render.yaml](render.yaml)
+- [vercel.json](vercel.json)
+- [.github/workflows/ci.yml](.github/workflows/ci.yml)
 - [packages/contracts/src/index.ts](packages/contracts/src/index.ts)
 - [apps/api/prisma/schema.prisma](apps/api/prisma/schema.prisma)
 - [apps/api/prisma.config.ts](apps/api/prisma.config.ts)
 - [apps/api/src/app.ts](apps/api/src/app.ts)
 - [apps/api/src/server.ts](apps/api/src/server.ts)
 - [apps/api/src/config/env.ts](apps/api/src/config/env.ts)
+- [apps/web/src/app/layout.tsx](apps/web/src/app/layout.tsx)
+- [apps/web/src/app/page.tsx](apps/web/src/app/page.tsx)
+- [apps/web/src/lib/proxy.ts](apps/web/src/lib/proxy.ts)
+- [apps/web/src/lib/api-client.ts](apps/web/src/lib/api-client.ts)
+- [apps/web/src/components/ui.tsx](apps/web/src/components/ui.tsx)
 - [scripts/local-pg.mjs](scripts/local-pg.mjs)
 - [scripts/run-with-local-pg.mjs](scripts/run-with-local-pg.mjs)
 - [AGENTS.md](AGENTS.md)
@@ -72,15 +78,16 @@ Build **MarketNest**, a multi-vendor e-commerce marketplace with individual sell
 
 ## 7. Commands (Current / Planned)
 - Install workspaces: `npm install`
-- Start local dev Postgres: `node scripts/local-pg.mjs dev`
-- Build contracts: `npm --workspace=@marketnest/contracts run build`
-- Test contracts: `npm --workspace=@marketnest/contracts run test`
-- Build API: `npm --workspace=@marketnest/api run build`
-- Migrate & test API on local PG: `node scripts/run-with-local-pg.mjs test -- cmd /c "npx --workspace=@marketnest/api prisma migrate deploy && npm --workspace=@marketnest/api run test"`
-- Web dev/build/test commands will be added in Task 2.4.
+- Start local dev Postgres: `npm run db:dev`
+- Dev API / Web: `npm run dev:api` and `npm run dev:web`
+- Typecheck all: `npm run typecheck`
+- Build all: `npm run build`
+- Run contracts + web unit/component tests: `npm run test:unit`
+- Migrate & run API tests on local PG: `npm run test:api`
+- Run Playwright browser smoke tests: `npm --workspace=@marketnest/web run test:e2e`
 
 ## 8. Environment Variable Names Only
-`NODE_ENV`, `PORT`, `LOG_LEVEL`, `APP_URL`, `API_URL`, `ALLOWED_ORIGINS`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_APP_NAME`, `DATABASE_URL`, `DIRECT_DATABASE_URL`, `TEST_DATABASE_URL`, `PRISMA_POOL_MAX`, `BETTER_AUTH_SECRET`, `CSRF_SECRET`, `PAYMENTS_MODE`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `NEXT_PUBLIC_RAZORPAY_KEY_ID`, `STORAGE_MODE`, `EMAIL_MODE`
+`NODE_ENV`, `PORT`, `LOG_LEVEL`, `APP_URL`, `API_URL`, `ALLOWED_ORIGINS`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_APP_NAME`, `DATABASE_URL`, `DIRECT_DATABASE_URL`, `TEST_DATABASE_URL`, `PRISMA_POOL_MAX`, `BETTER_AUTH_SECRET`, `CSRF_SECRET`, `PAYMENTS_MODE`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `NEXT_PUBLIC_RAZORPAY_KEY_ID`, `STORAGE_MODE`, `EMAIL_MODE`, `TRUST_PROXY`, `ENABLE_HSTS`
 
 ## 9. Database & Migration Status
 - **Schema:** `apps/api/prisma/schema.prisma` (42 models covering all 31 core entities + Better Auth & control tables).
@@ -88,20 +95,24 @@ Build **MarketNest**, a multi-vendor e-commerce marketplace with individual sell
 - **Local Test DB Status:** Verified `prisma migrate deploy` and integration tests against local PostgreSQL 17.12 (`embedded-postgres`) on isolated `marketnest_test`.
 
 ## 10. Verified Deployed Resources & URLs
-- None yet. (Early hosting proof planned for Phase 3 after verifying user account eligibility.)
+- **GitHub Remote:** `https://github.com/ritik-raj-mehta/marketnest.git`
+- Hosted Vercel / Render / Neon deployments not yet provisioned (Phase 3 verification).
 
 ## 11. Last Tests Executed & Actual Results
 - **2026-12-25 (`@marketnest/contracts`):** `4 test files, 14 tests passed`.
-- **2026-12-25 (`@marketnest/api`):** `prisma generate`, `tsc`, `prisma migrate deploy`, and `vitest run` against local PostgreSQL -> **3 test files, 10 tests passed** (live-key startup rejection, wildcard origin rejection, log redaction, `/healthz`, `/readyz`, CSRF/Origin enforcement, durable PG rate limiting, and `FOR UPDATE SKIP LOCKED` job retries + dead-lettering).
+- **2026-12-25 (`@marketnest/web` unit/component):** `2 test files, 3 tests passed` (Testing Library accessible mobile navigation & demo banner; BFF proxy Set-Cookie forwarding, `no-store` cache header, and `503 SERVICE_UNAVAILABLE` fallback).
+- **2026-12-25 (`@marketnest/web` E2E Playwright):** `2 passed` (`desktop-chrome` and `mobile-390` responsive overflow check against `next start`).
+- **2026-12-25 (`typecheck` & `build`):** All 3 workspaces (`contracts`, `api`, `web`) passed `tsc` and `next build`.
+- **2026-12-25 (`@marketnest/api`):** `3 test files, 10 tests passed` against local PostgreSQL.
 
 ## 12. Known Failures & Blockers
-- **GitHub Remote Push Blocker:** `https://github.com/ritik-raj-mehta/marketnest.git` does not exist yet and `gh` CLI is not installed. Local commits are preserved cleanly; remote push awaits repository creation or remote URL from user.
+- Hosted Vercel/Render/Neon CLI tools (`vercel`, `neonctl`, `render`) are not installed locally and hosted account plans require verification before provisioning in Phase 3.
 
 ## 13. Git Commits & Push Status
-- **Previous commits:** `4b6012e` (Phase 0), `603e12f` (Phase 1), `ebf6a3b` (Task 2.1).
-- **Current commit:** This commit sequence (Task 2.2 Prisma schema/migrations + local PG harness; Task 2.3 Express foundation + tests).
-- **Push status:** Blocked (no remote repository exists yet; local history preserved cleanly on `main`).
-- **Uncommitted work:** None after Tasks 2.2–2.3 commits.
+- **Previous commits:** `4b6012e` (Phase 0), `603e12f` (Phase 1), `ebf6a3b` (Task 2.1), `21cb7ac` (Task 2.2), `04dca41` (Task 2.3), `75812ba` (migration SQL tracking fix).
+- **Current commit:** This commit (Task 2.4 Next.js frontend, BFF proxy, design system, tests, and deploy-ready configs).
+- **Push status:** Pushing `main` to `https://github.com/ritik-raj-mehta/marketnest.git` in this task.
+- **Uncommitted work:** None after Task 2.4 commit.
 
 ## 14. Detailed Project Documents
 - [docs/plan.md](docs/plan.md)

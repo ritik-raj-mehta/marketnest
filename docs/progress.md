@@ -36,3 +36,12 @@
   - `npm --workspace=@marketnest/api run build` (`prisma generate && tsc`) -> **passed**
   - `node scripts/run-with-local-pg.mjs test -- cmd /c "npx --workspace=@marketnest/api prisma migrate deploy && npm --workspace=@marketnest/api run test"` -> **3 test files, 10 tests passed**
 - **Next:** Phase 2 (Task 2.4) — Scaffold Next.js App Router frontend (`apps/web`), design tokens, accessible UI primitives, `/api/*` BFF proxy, Testing Library + Playwright setup, and deploy-ready config.
+
+## 2026-12-25 — Phase 2 (Task 2.4): Next.js Frontend, BFF Proxy, Design System & Remote Push
+- **Intent:** Build the Next.js 16 App Router frontend (`apps/web`), Tailwind CSS v4 design tokens, accessible UI primitives, responsive navigation, same-origin `/api/*` BFF proxy with multi-cookie forwarding and cold-start `503` handling, Testing Library + Playwright smoke suite, deploy-ready `render.yaml`/`vercel.json`, manual-dispatch CI workflow, and push `main` to `https://github.com/ritik-raj-mehta/marketnest.git`.
+- **Checks / Results:**
+  - `npm run test:unit` -> `@marketnest/contracts` (`14/14` passed) and `@marketnest/web` (`3/3` passed)
+  - `npm run typecheck` + `npx --workspace=@marketnest/web tsc -p tsconfig.test.json --noEmit` -> passed
+  - `npm run build` (`contracts`, `api`, `web` `next build`) -> passed
+  - `npm --workspace=@marketnest/web run test:e2e` -> **2/2 passed** (`desktop-chrome`, `mobile-390` responsive check)
+- **Next:** Phase 3 — Early Hosting Proof / proxy verification & Phase 4 — Identity, Better Auth, TOTP MFA & Shop RBAC.
