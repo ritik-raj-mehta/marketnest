@@ -33,10 +33,12 @@ Build **MarketNest**, a multi-vendor e-commerce marketplace with individual sell
 - **Local PostgreSQL Strategy:** System PostgreSQL (`psql`/`pg_ctl`) is not installed on this Windows machine; Plan is to wire a local `embedded-postgres` dev/test harness (`scripts/`) without Docker or admin elevation, using separate `marketnest_dev` and `marketnest_test` databases.
 
 ## 5. Current Phase, Active Task & Next Task
-- **Current Phase:** Phase 0 — Workspace and Handover (completing in this commit)
-- **Active Task:** Initialize Git repository, handover files, `.gitignore`, `.env.example`, `docs/plan.md`, `docs/progress.md`, `docs/cost-controls.md`, and `docs/environment-variables.md`.
-- **Completed Features:** Environment inspection, official free-tier policy verification, repository initialization, handover and cost-control documentation.
-- **Exact Next Task:** **Phase 1 — Architecture:** Create `docs/architecture.md`, `docs/domain-model.md`, `docs/permissions.md`, `docs/threat-model.md`, `docs/security.md`, `docs/payments.md`, and `docs/deployment.md` covering all 29 domain entities, shop-scoped RBAC matrix, order/payment/fulfilment/refund state machines, multi-tenant isolation rules, and threat mitigations.
+- **Current Phase:** Phase 1 — Architecture & Security Design (completing in this commit)
+- **Active Task:** Document system architecture, 31-entity domain model & state machines, shop-scoped RBAC & platform admin permission matrix, threat model, security controls, sandbox payment flows, and deployment topology.
+- **Completed Features:**
+  - Phase 0: Environment inspection, Git init (`main`), handover files, zero-spend cost verification.
+  - Phase 1: Architecture, domain model, permissions matrix, threat model, security, payments, and deployment docs.
+- **Exact Next Task:** **Phase 2 — Technical Foundation:** Initialize npm workspaces (`apps/web`, `apps/api`, `packages/contracts`), commit `package-lock.json`, implement shared Zod contracts & deterministic integer money math, configure Prisma 7 + `embedded-postgres` local dev/test harness, implement Express core config/logging/health/error middleware, Next.js + Tailwind design system, and Vitest/Playwright test setup.
 
 ## 6. Important File Paths
 - [AGENTS.md](AGENTS.md)
@@ -47,6 +49,13 @@ Build **MarketNest**, a multi-vendor e-commerce marketplace with individual sell
 - [docs/progress.md](docs/progress.md)
 - [docs/cost-controls.md](docs/cost-controls.md)
 - [docs/environment-variables.md](docs/environment-variables.md)
+- [docs/architecture.md](docs/architecture.md)
+- [docs/domain-model.md](docs/domain-model.md)
+- [docs/permissions.md](docs/permissions.md)
+- [docs/threat-model.md](docs/threat-model.md)
+- [docs/security.md](docs/security.md)
+- [docs/payments.md](docs/payments.md)
+- [docs/deployment.md](docs/deployment.md)
 
 ## 7. Commands (Current / Planned)
 - Inspect Git: `git status` and `git log -n 5 --oneline`
@@ -72,12 +81,20 @@ Build **MarketNest**, a multi-vendor e-commerce marketplace with individual sell
 - **Local PostgreSQL Binary Missing:** System PostgreSQL is not installed locally; Phase 2 will configure user-space `embedded-postgres` for local dev and isolated integration testing without Docker.
 
 ## 13. Git Commits & Push Status
-- **Current commit:** This commit (Phase 0 workspace, Git, handover, and cost-controls initialization).
-- **Push status:** Blocked (no remote configured yet; local history preserved cleanly on `main`).
-- **Uncommitted work:** None after Phase 0 commit.
+- **Previous commit:** `4b6012e` (`chore(phase-0): initialize MarketNest repo, handover, and cost controls`)
+- **Current commit:** This commit (Phase 1 architecture, domain model, permissions, threat model, security, payments, and deployment docs).
+- **Push status:** Blocked (no remote repository exists yet; local history preserved cleanly on `main`).
+- **Uncommitted work:** None after Phase 1 commit.
 
 ## 14. Detailed Project Documents
 - [docs/plan.md](docs/plan.md)
 - [docs/progress.md](docs/progress.md)
 - [docs/cost-controls.md](docs/cost-controls.md)
 - [docs/environment-variables.md](docs/environment-variables.md)
+- [docs/architecture.md](docs/architecture.md)
+- [docs/domain-model.md](docs/domain-model.md)
+- [docs/permissions.md](docs/permissions.md)
+- [docs/threat-model.md](docs/threat-model.md)
+- [docs/security.md](docs/security.md)
+- [docs/payments.md](docs/payments.md)
+- [docs/deployment.md](docs/deployment.md)

@@ -14,3 +14,9 @@
   - Verified `.gitignore` excludes `.env`, `.env.*` (except `.env.example`), `.local-pg/`, database dumps, and build/test artifacts before any secrets or dependencies exist.
   - Checked `git status` after staging Phase 0 documentation.
 - **Next:** Phase 1 — Architecture (`docs/domain-model.md`, `docs/permissions.md`, `docs/architecture.md`, `docs/threat-model.md`, `docs/security.md`, `docs/payments.md`, `docs/deployment.md`).
+
+## 2026-12-25 — Phase 1: Architecture, Domain Model, RBAC & Threat Model
+- **Intent:** Define the complete system architecture, 31-entity domain model & state machines, shop-scoped RBAC & platform admin permission matrix, threat model, security controls, sandbox payment flows, and Vercel/Render/Neon deployment topology before writing application code.
+- **Files Created:** `docs/architecture.md`, `docs/domain-model.md`, `docs/permissions.md`, `docs/threat-model.md`, `docs/security.md`, `docs/payments.md`, `docs/deployment.md`.
+- **Checks / Results:** Cross-checked all 31 domain entities, money minor-unit invariants, 16 backend modules, 16 shop capabilities, platform admin role separation, and zero-spend/sandbox rules across docs.
+- **Next:** Phase 2 — Initialize npm workspaces (`apps/web`, `apps/api`, `packages/contracts`), shared contracts, Prisma + local PostgreSQL harness, Express foundation, Next.js foundation, and test setup.
