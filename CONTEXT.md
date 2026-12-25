@@ -33,12 +33,12 @@ Build **MarketNest**, a multi-vendor e-commerce marketplace with individual sell
 - **Local PostgreSQL Strategy:** System PostgreSQL (`psql`/`pg_ctl`) is not installed on this Windows machine; Plan is to wire a local `embedded-postgres` dev/test harness (`scripts/`) without Docker or admin elevation, using separate `marketnest_dev` and `marketnest_test` databases.
 
 ## 5. Current Phase, Active Task & Next Task
-- **Current Phase:** Phase 4 — Identity and Permissions (Tasks 4.1–4.3 complete; Phase 4 complete)
-- **Active Task:** Build customer/seller authentication (`/auth/login`, `/auth/register`, TOTP MFA), `/account` (MFA setup, saved addresses, active sessions, invite acceptance), and `/seller/team` (staff & custom role builder, shop audit view) with Playwright E2E verification.
+- **Current Phase:** Phase 5 — Seller Onboarding and Subscription Plans (Complete)
+- **Active Task:** Implement synthetic seller onboarding applications, moderator/admin approval flow, platform plan catalog (`starter-free`, `artisan-growth`, `studio-scale`), simulated & Razorpay test-mode subscription billing, expiry/cancellation restriction policy, and Seller Studio + Admin queue UI.
 - **Completed Features:**
-  - Phase 0–3: Workspace, architecture/security/payment docs, Prisma schema/migrations, Express & Next.js foundations, full-stack BFF proxy proof.
-  - Phase 4: Better Auth DB sessions (`cookieCache: false`, `input: false` on `platformRole`), `twoFactor` TOTP MFA, session revocation, user-scoped addresses, shop-scoped 16-capability RBAC, custom roles, delegation anti-escalation, final-owner guard, MFA-verified ownership transfer, and full Auth/Account/RBAC UI (`13/13` API tests + `6/6` fullstack E2E tests passing).
-- **Exact Next Task:** **Phase 5 — Seller Onboarding and Subscription Plans:** Implement seller shop application & admin approval flow (synthetic demo onboarding, no real KYC), seller `Plan` catalog seeding, subscription activation/renewal via simulator & optional Razorpay test mode, plan entitlements (`maxActiveProducts`, `maxStaffSeats`, `commissionBps`), and expiry/grace restriction policy (blocking new selling while preserving order fulfilment/refunds/support).
+  - Phase 0–4: Workspace, architecture/security docs, Prisma schema/migrations, Express & Next.js foundations, BFF proxy proof, Better Auth + TOTP MFA + shop-scoped RBAC & Auth UI.
+  - Phase 5: Seller application submission & admin review, default plan catalog seeding, simulated & test-mode subscription checkout + idempotency, expiry/cancellation restriction policy (`assertShopSellingAllowed` blocking new listings/selling while preserving orders/audit access), Seller Studio & Admin Queue UI (`14/14` API tests + `6/6` fullstack E2E passing).
+- **Exact Next Task:** **Phase 6 — Catalogue and Storefronts:** Implement Categories, Products, Variants, committed original SVG/PNG seed media assets + StorageAdapter (`seed_only` vs `local_dev` magic-byte/pixel/no-SVG-upload validator), immutable `InventoryMovement` ledger, PostgreSQL `tsvector` + GIN search/filters/pagination, public `/marketplace`, `/products/[id]`, `/stores/[slug]` SSR storefronts with SEO/JSON-LD, and Seller Catalogue Studio.
 
 ## 6. Important File Paths
 - [package.json](package.json)
@@ -87,7 +87,7 @@ Build **MarketNest**, a multi-vendor e-commerce marketplace with individual sell
 - Run full-stack Postgres + Express + Next.js E2E suite: `npm run test:e2e:fullstack`
 
 ## 8. Environment Variable Names Only
-`NODE_ENV`, `PORT`, `LOG_LEVEL`, `APP_URL`, `API_URL`, `ALLOWED_ORIGINS`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_APP_NAME`, `DATABASE_URL`, `DIRECT_DATABASE_URL`, `TEST_DATABASE_URL`, `PRISMA_POOL_MAX`, `BETTER_AUTH_SECRET`, `CSRF_SECRET`, `PAYMENTS_MODE`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `NEXT_PUBLIC_RAZORPAY_KEY_ID`, `STORAGE_MODE`, `EMAIL_MODE`, `TRUST_PROXY`, `ENABLE_HSTS`
+`NODE_ENV`, `PORT`, `LOG_LEVEL`, `APP_URL`, `API_URL`, `ALLOWED_ORIGINS`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_APP_NAME`, `DATABASE_URL`, `DIRECT_DATABASE_URL`, `TEST_DATABASE_URL`, `PRISMA_POOL_MAX`, `BETTER_AUTH_SECRET`, `CSRF_SECRET`, `PAYMENTS_MODE`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `NEXT_PUBLIC_RAZORPAY_KEY_ID`, `STORAGE_MODE`, `EMAIL_MODE`, `TRUST_PROXY`, `ENABLE_HSTS`, `AUTH_RATE_LIMIT_MAX`
 
 ## 9. Database & Migration Status
 - **Schema:** `apps/api/prisma/schema.prisma` (42 models covering all 31 core entities + Better Auth & control tables).

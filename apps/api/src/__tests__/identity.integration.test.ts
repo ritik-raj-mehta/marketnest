@@ -60,6 +60,7 @@ describe("Phase 4.1 Identity, Sessions, TOTP MFA & Address Isolation", () => {
     PAYMENTS_MODE: "simulator",
     STORAGE_MODE: "seed_only",
     EMAIL_MODE: "dev_sink",
+    AUTH_RATE_LIMIT_MAX: "500",
   });
 
   let db: DatabaseHandles;
@@ -70,6 +71,9 @@ describe("Phase 4.1 Identity, Sessions, TOTP MFA & Address Isolation", () => {
     const logger = createLogger("error");
     app = createApp(createDefaultAppContext(config, db, logger, () => false));
 
+    await db.prisma.rateLimitBucket.deleteMany({
+      where: { key: { startsWith: "auth-" } },
+    });
     await db.prisma.emailOutbox.deleteMany({
       where: { toEmail: { startsWith: "id-test-" } },
     });

@@ -72,3 +72,9 @@
 - **Checks / Results:**
   - `npm run typecheck && npm run test:unit && npm run build && npm run test:e2e:fullstack` -> **14/14 contracts + 3/3 web unit + 6/6 E2E browser tests passed** across `desktop-chrome` and `mobile-390`.
 - **Next:** Phase 5 — Seller onboarding, subscription plans, entitlements, simulated/sandbox billing, and expiry restriction policy.
+
+## 2026-12-25 — Phase 5: Seller Onboarding, Plans & Subscription Entitlements
+- **Intent:** Implement synthetic seller applications, platform moderation review, default demo plans (`starter-free`, `artisan-growth`, `studio-scale`), simulated/test-mode subscription billing, expiry restriction policy (`assertShopSellingAllowed`), and Seller Studio + Admin queue UI.
+- **Checks / Results:**
+  - `npm run typecheck && npm run build && npm run test:unit && npm run test:api && npm run test:e2e:fullstack` -> **14/14 contracts, 3/3 web unit, 14/14 API PostgreSQL tests, and 6/6 E2E tests passed**.
+- **Next:** Phase 6 — Catalogue, Inventory Ledger, Media Adapter & Storefronts.

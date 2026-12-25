@@ -25,6 +25,13 @@ import {
   createStaffInvitationsAcceptRouter,
 } from "./modules/memberships/router.js";
 import { createShopRolesRouter } from "./modules/permissions/router.js";
+import {
+  createAdminApplicationsRouter,
+  createSellerApplicationsRouter,
+  createShopSettingsRouter,
+  createShopSubscriptionsRouter,
+} from "./modules/shops/router.js";
+import { ensureDefaultPlans } from "./modules/subscriptions/service.js";
 
 export interface AppContext {
   config: AppConfig;
@@ -45,15 +52,24 @@ export function createApp(ctx: AppContext): Express {
   app.use(cookieParser());
 
   // Enforce exact Origin check on mutating auth requests before Better Auth handles the raw stream
-  const authRateLimiter = createPgRateLimiter(ctx.db.prisma, {
-    namespace: "auth",
-    limit: 30,
-    windowMs: 15 * 60_000,
-  });
-  app.use("/api/auth/sign-in", authRateLimiter);
-  app.use("/api/auth/sign-up", authRateLimiter);
-  app.use("/api/auth/request-password-reset", authRateLimiter);
-  app.use("/api/auth/two-factor", authRateLimiter);
+  const windowMs = 15 * 60_000;
+  const maxAuthReqs = ctx.config.AUTH_RATE_LIMIT_MAX;
+  app.use(
+    "/api/auth/sign-in",
+    createPgRateLimiter(ctx.db.prisma, { namespace: "auth-signin", limit: maxAuthReqs, windowMs }),
+  );
+  app.use(
+    "/api/auth/sign-up",
+    createPgRateLimiter(ctx.db.prisma, { namespace: "auth-signup", limit: maxAuthReqs, windowMs }),
+  );
+  app.use(
+    "/api/auth/request-password-reset",
+    createPgRateLimiter(ctx.db.prisma, { namespace: "auth-reset", limit: maxAuthReqs, windowMs }),
+  );
+  app.use(
+    "/api/auth/two-factor",
+    createPgRateLimiter(ctx.db.prisma, { namespace: "auth-2fa", limit: maxAuthReqs, windowMs }),
+  );
   app.use("/api/auth", createOriginCheckMiddleware(ctx.config));
   app.all("/api/auth/*splat", async (req, res, next) => {
     try {
@@ -118,10 +134,27 @@ export function createApp(ctx: AppContext): Express {
     });
   });
 
+  app.get("/api/v1/public/plans", async (_req, res, next) => {
+    try {
+      await ensureDefaultPlans(ctx.db.prisma);
+      const plans = await ctx.db.prisma.plan.findMany({
+        where: { isActive: true },
+        orderBy: { monthlyPriceMinor: "asc" },
+      });
+      res.status(200).json({ plans, notice: "Demo — no real payments" });
+    } catch (err) {
+      next(err);
+    }
+  });
+
   app.use("/api/v1/identity", createIdentityRouter(ctx.db.prisma, ctx.config));
+  app.use("/api/v1/seller-applications", createSellerApplicationsRouter(ctx.db.prisma));
+  app.use("/api/v1/admin/seller-applications", createAdminApplicationsRouter(ctx.db.prisma));
   app.use("/api/v1/staff-invitations", createStaffInvitationsAcceptRouter(ctx.db.prisma));
   app.use("/api/v1/shops/:shopId/roles", createShopRolesRouter(ctx.db.prisma));
   app.use("/api/v1/shops/:shopId/staff", createShopMembershipsRouter(ctx.db.prisma));
+  app.use("/api/v1/shops/:shopId/subscription", createShopSubscriptionsRouter(ctx.db.prisma, ctx.config));
+  app.use("/api/v1/shops/:shopId", createShopSettingsRouter(ctx.db.prisma));
   app.use("/api/v1/shops/:shopId", createShopGovernanceRouter(ctx.db.prisma));
 
   // Placeholder 404 for unknown API paths

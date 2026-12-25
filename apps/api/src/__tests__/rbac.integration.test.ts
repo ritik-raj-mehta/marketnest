@@ -91,6 +91,7 @@ describe("Phase 4.2 Shop-Scoped RBAC, Anti-Escalation, Cross-Shop Isolation & Re
     PAYMENTS_MODE: "simulator",
     STORAGE_MODE: "seed_only",
     EMAIL_MODE: "dev_sink",
+    AUTH_RATE_LIMIT_MAX: "500",
   });
 
   let db: DatabaseHandles;

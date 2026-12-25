@@ -61,6 +61,7 @@ const envSchema = z
     EMAIL_MODE: z.enum(["dev_sink", "blocked"]).default("dev_sink"),
     TRUST_PROXY: z.enum(["0", "1"]).default("0"),
     ENABLE_HSTS: z.enum(["0", "1"]).default("0"),
+    AUTH_RATE_LIMIT_MAX: z.coerce.number().int().min(1).max(10000).default(30),
   })
   .superRefine((data, ctx) => {
     const keyId = data.RAZORPAY_KEY_ID.trim();
