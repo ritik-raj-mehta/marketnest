@@ -20,10 +20,15 @@ import { createErrorHandler } from "./middleware/errorHandler.js";
 import { createPgRateLimiter } from "./middleware/rateLimit.js";
 import { requestIdMiddleware } from "./middleware/requestId.js";
 import { createSecurityHeadersMiddleware } from "./middleware/securityHeaders.js";
+import { createCartRouter, createWishlistRouter } from "./modules/carts/router.js";
 import {
   createPublicCatalogRouter,
   createSellerCatalogRouter,
 } from "./modules/catalog/router.js";
+import {
+  createCheckoutRouter,
+  createCustomerOrdersRouter,
+} from "./modules/checkout/service.js";
 import { createIdentityRouter } from "./modules/identity/router.js";
 import { createShopInventoryRouter } from "./modules/inventory/router.js";
 import {
@@ -157,6 +162,10 @@ export function createApp(ctx: AppContext): Express {
 
   app.use("/api/v1/public", createPublicCatalogRouter(ctx.db.prisma));
   app.use("/api/v1/identity", createIdentityRouter(ctx.db.prisma, ctx.config));
+  app.use("/api/v1/wishlist", createWishlistRouter(ctx.db.prisma));
+  app.use("/api/v1/cart", createCartRouter(ctx.db.prisma));
+  app.use("/api/v1/checkout", createCheckoutRouter(ctx.db.prisma, ctx.config));
+  app.use("/api/v1/orders", createCustomerOrdersRouter(ctx.db.prisma));
   app.use("/api/v1/seller-applications", createSellerApplicationsRouter(ctx.db.prisma));
   app.use("/api/v1/admin/seller-applications", createAdminApplicationsRouter(ctx.db.prisma));
   app.use("/api/v1/staff-invitations", createStaffInvitationsAcceptRouter(ctx.db.prisma));

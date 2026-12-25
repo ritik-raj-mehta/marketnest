@@ -49,6 +49,9 @@ export function SiteShellHeader() {
           <Link href="/marketplace" className="text-sm font-medium text-[#1B2420] hover:text-[#163A32]">
             Marketplace
           </Link>
+          <Link href="/orders" className="text-sm font-medium text-[#1B2420] hover:text-[#163A32]">
+            Orders
+          </Link>
           <Link href="/seller" className="text-sm font-medium text-[#1B2420] hover:text-[#163A32]">
             Seller Studio
           </Link>

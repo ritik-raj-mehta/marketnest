@@ -84,3 +84,9 @@
 - **Checks / Results:**
   - `npm run typecheck && npm run build && npm run test:unit && npm run test:api && npm run test:e2e:fullstack` -> **14/14 contracts, 3/3 web unit, 16/16 API PostgreSQL tests, and 6/6 E2E tests passed**.
 - **Next:** Phase 7 — Customer Shopping (Wishlist, Persistent Cart, Row-Locked Reservations, Single-Shop Checkout & Concurrent Final-Unit Tests).
+
+## 2026-12-25 — Phase 7: Wishlist, Persistent Cart, Reservations & Single-Shop Checkout
+- **Intent:** Implement wishlist, persistent cart, minor-unit pricing & discount/shipping allocation (`pricing.ts`), row-locked `Reservation` checkout, duplicate-click idempotency, late post-expiry safe refund routing, deterministic simulator payment + COD lifecycle, concurrent final-unit PostgreSQL integration tests, and `/cart`, `/checkout`, `/orders`, `/orders/[id]` UI.
+- **Checks / Results:**
+  - `npm run typecheck && npm run build && npm run test:unit && npm run test:api && npm run test:e2e:fullstack` -> **14/14 contracts, 3/3 web unit, 17/17 API PostgreSQL tests, and 6/6 E2E tests passed**.
+- **Next:** Phases 8 & 9 — Razorpay Test Mode Adapter, Raw-Body Webhooks, Reconciliation, Refunds, Seller Fulfilment & Returns.
