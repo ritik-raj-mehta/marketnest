@@ -1,0 +1,45 @@
+# Dependencies & package managers
+node_modules/
+.pnp
+.pnp.js
+.pnpm-store/
+
+# Environment & secrets (never commit real env files)
+.env
+.env.*
+!.env.example
+
+# Build & framework artifacts
+.next/
+out/
+dist/
+build/
+.turbo/
+.vercel/
+tsconfig.tsbuildinfo
+next-env.d.ts
+
+# Local PostgreSQL data & dev artifacts
+.local-pg/
+.local-mail/
+*.db
+*.sqlite
+*.sql
+*.dump
+*.bak
+
+# Test & coverage outputs
+coverage/
+playwright-report/
+test-results/
+blob-report/
+.vitest/
+
+# Logs & OS junk
+logs/
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+*.pid
+*.seed
