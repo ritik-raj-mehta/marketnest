@@ -33,12 +33,12 @@ Build **MarketNest**, a multi-vendor e-commerce marketplace with individual sell
 - **Local PostgreSQL Strategy:** System PostgreSQL (`psql`/`pg_ctl`) is not installed on this Windows machine; Plan is to wire a local `embedded-postgres` dev/test harness (`scripts/`) without Docker or admin elevation, using separate `marketnest_dev` and `marketnest_test` databases.
 
 ## 5. Current Phase, Active Task & Next Task
-- **Current Phase:** Phase 5 — Seller Onboarding and Subscription Plans (Complete)
-- **Active Task:** Implement synthetic seller onboarding applications, moderator/admin approval flow, platform plan catalog (`starter-free`, `artisan-growth`, `studio-scale`), simulated & Razorpay test-mode subscription billing, expiry/cancellation restriction policy, and Seller Studio + Admin queue UI.
+- **Current Phase:** Phase 6 — Catalogue and Storefronts (Complete)
+- **Active Task:** Implement categories, seller products & variants, immutable `InventoryMovement` ledger, committed original PNG seed media + storage adapter (`seed_only` vs `local_dev` magic-byte/no-SVG validation), PostgreSQL `tsvector` + GIN search, `/marketplace`, `/products/[id]`, `/stores/[slug]` SSR storefronts with JSON-LD, and `/seller/catalog` studio.
 - **Completed Features:**
-  - Phase 0–4: Workspace, architecture/security docs, Prisma schema/migrations, Express & Next.js foundations, BFF proxy proof, Better Auth + TOTP MFA + shop-scoped RBAC & Auth UI.
-  - Phase 5: Seller application submission & admin review, default plan catalog seeding, simulated & test-mode subscription checkout + idempotency, expiry/cancellation restriction policy (`assertShopSellingAllowed` blocking new listings/selling while preserving orders/audit access), Seller Studio & Admin Queue UI (`14/14` API tests + `6/6` fullstack E2E passing).
-- **Exact Next Task:** **Phase 6 — Catalogue and Storefronts:** Implement Categories, Products, Variants, committed original SVG/PNG seed media assets + StorageAdapter (`seed_only` vs `local_dev` magic-byte/pixel/no-SVG-upload validator), immutable `InventoryMovement` ledger, PostgreSQL `tsvector` + GIN search/filters/pagination, public `/marketplace`, `/products/[id]`, `/stores/[slug]` SSR storefronts with SEO/JSON-LD, and Seller Catalogue Studio.
+  - Phase 0–5: Workspace, architecture/security docs, Prisma schema/migrations, Express & Next.js foundations, BFF proxy proof, Better Auth + TOTP MFA + shop-scoped RBAC, seller onboarding & subscription plans.
+  - Phase 6: 6 original raster seed PNGs (`apps/web/public/seed-media/`), `StorageAdapter` (SVG/HTML rejection + magic-byte checks + `seed_only` guard), seller catalog & inventory ledger APIs, PostgreSQL FTS search, SSR `/marketplace`, `/products/[id]`, `/stores/[slug]`, and Seller Catalogue Studio (`16/16` API tests passing).
+- **Exact Next Task:** **Phase 7 — Customer Shopping & Single-Shop Checkout:** Implement customer wishlist, persistent cart, checkout price/shipping validation in INR paise, transactional row-locked `Reservation` creation & expiry check using server timestamps, single-shop checkout with duplicate-click idempotency, deterministic payment simulator, concurrent final-unit PostgreSQL integration test, and `/cart` + `/checkout` + `/orders` UI.
 
 ## 6. Important File Paths
 - [package.json](package.json)
@@ -99,20 +99,20 @@ Build **MarketNest**, a multi-vendor e-commerce marketplace with individual sell
 - Hosted Vercel / Render / Neon deployments not yet provisioned (Phase 3 verification).
 
 ## 11. Last Tests Executed & Actual Results
-- **2026-12-25 (`npm run typecheck && npm run test:unit && npm run build && npm run test:e2e:fullstack`):**
+- **2026-12-25 (`npm run typecheck && npm run build && npm run test:unit && npm run test:api && npm run test:e2e:fullstack`):**
   - `@marketnest/contracts`: `14/14` passed
   - `@marketnest/web` unit/component: `3/3` passed
-  - Full-stack Playwright E2E (`desktop-chrome` + `mobile-390`): `6/6` passed (home responsive smoke, BFF proxy/CSRF/origin checks, registration -> session -> address CRUD -> reload persistence)
-- **2026-12-25 (`@marketnest/api`):** `5 test files, 13 tests passed` against local PostgreSQL.
+  - `@marketnest/api`: `7 test files, 16 tests passed` against local PostgreSQL (includes Phase 6 SVG upload rejection, cross-shop catalog isolation, immutable inventory ledger, `tsvector` full-text search, and storefront isolation)
+  - Full-stack Playwright E2E (`desktop-chrome` + `mobile-390`): `6/6` passed
 
 ## 12. Known Failures & Blockers
 - **External Free-Tier Provisioning Gate (Phase 3):** `vercel`, `render`, and `neonctl` CLIs and authenticated accounts are not present locally, so actual account/workspace billing status (specifically confirming no credit card on Render) cannot be verified. Per zero-spend controls, external resources were not provisioned; deploy-ready manifests (`render.yaml`, `vercel.json`) remain prepared.
 
 ## 13. Git Commits & Push Status
-- **Previous commits:** `f94d98e` (Task 4.2 RBAC & isolation), `70dfadd`, `6b9fe7f`, `2adecc3`, `c8bbd70`, `75812ba`, `04dca41`, `21cb7ac`, `ebf6a3b`, `603e12f`, `4b6012e`.
-- **Current commit:** This commit (Task 4.3 Auth, MFA, Account & Seller Team UI + Playwright E2E verification).
+- **Previous commits:** `82904af` (Phase 5 onboarding/subscriptions), `efe9101`, `f94d98e`, `70dfadd`, `6b9fe7f`, `2adecc3`, `c8bbd70`, `75812ba`, `04dca41`, `21cb7ac`, `ebf6a3b`, `603e12f`, `4b6012e`.
+- **Current commit:** This commit (Phase 6 catalogue, inventory ledger, seed media, storage validator, FTS search & storefronts).
 - **Push status:** Synced to `https://github.com/ritik-raj-mehta/marketnest.git` (`main`).
-- **Uncommitted work:** None after Task 4.3 commit.
+- **Uncommitted work:** None after Phase 6 commit.
 
 ## 14. Detailed Project Documents
 - [docs/plan.md](docs/plan.md)

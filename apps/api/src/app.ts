@@ -1,12 +1,14 @@
 import { toNodeHandler } from "better-auth/node";
 import cookieParser from "cookie-parser";
 import express, { type Express } from "express";
+import path from "node:path";
 import type { AppConfig } from "./config/env.js";
 import type { JobRunner } from "./jobs/runner.js";
 import { createJobRunner } from "./jobs/runner.js";
 import { createAuth, type MarketNestAuth } from "./lib/auth.js";
 import type { Logger } from "./lib/logger.js";
 import type { DatabaseHandles } from "./lib/prisma.js";
+import { createStorageAdapter, type StorageAdapter } from "./lib/storage.js";
 import { attachSessionMiddleware } from "./middleware/auth.js";
 import {
   createCsrfMiddleware,
@@ -18,7 +20,12 @@ import { createErrorHandler } from "./middleware/errorHandler.js";
 import { createPgRateLimiter } from "./middleware/rateLimit.js";
 import { requestIdMiddleware } from "./middleware/requestId.js";
 import { createSecurityHeadersMiddleware } from "./middleware/securityHeaders.js";
+import {
+  createPublicCatalogRouter,
+  createSellerCatalogRouter,
+} from "./modules/catalog/router.js";
 import { createIdentityRouter } from "./modules/identity/router.js";
+import { createShopInventoryRouter } from "./modules/inventory/router.js";
 import {
   createShopGovernanceRouter,
   createShopMembershipsRouter,
@@ -39,6 +46,7 @@ export interface AppContext {
   logger: Logger;
   jobs: JobRunner;
   auth: MarketNestAuth;
+  storage: StorageAdapter;
   isShuttingDown: () => boolean;
 }
 
@@ -147,6 +155,7 @@ export function createApp(ctx: AppContext): Express {
     }
   });
 
+  app.use("/api/v1/public", createPublicCatalogRouter(ctx.db.prisma));
   app.use("/api/v1/identity", createIdentityRouter(ctx.db.prisma, ctx.config));
   app.use("/api/v1/seller-applications", createSellerApplicationsRouter(ctx.db.prisma));
   app.use("/api/v1/admin/seller-applications", createAdminApplicationsRouter(ctx.db.prisma));
@@ -154,6 +163,8 @@ export function createApp(ctx: AppContext): Express {
   app.use("/api/v1/shops/:shopId/roles", createShopRolesRouter(ctx.db.prisma));
   app.use("/api/v1/shops/:shopId/staff", createShopMembershipsRouter(ctx.db.prisma));
   app.use("/api/v1/shops/:shopId/subscription", createShopSubscriptionsRouter(ctx.db.prisma, ctx.config));
+  app.use("/api/v1/shops/:shopId/products", createSellerCatalogRouter(ctx.db.prisma, ctx.storage));
+  app.use("/api/v1/shops/:shopId/inventory", createShopInventoryRouter(ctx.db.prisma));
   app.use("/api/v1/shops/:shopId", createShopSettingsRouter(ctx.db.prisma));
   app.use("/api/v1/shops/:shopId", createShopGovernanceRouter(ctx.db.prisma));
 
@@ -179,5 +190,9 @@ export function createDefaultAppContext(
 ): AppContext {
   const jobs = createJobRunner(db.prisma, logger);
   const auth = createAuth(config, db.prisma, logger);
-  return { config, db, logger, jobs, auth, isShuttingDown };
+  const storage = createStorageAdapter(
+    config,
+    path.resolve(process.cwd(), ".local-uploads"),
+  );
+  return { config, db, logger, jobs, auth, storage, isShuttingDown };
 }

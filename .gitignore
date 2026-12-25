@@ -22,6 +22,7 @@ next-env.d.ts
 # Local PostgreSQL data & dev artifacts
 .local-pg/
 .local-mail/
+.local-uploads/
 *.db
 *.sqlite
 *.sql

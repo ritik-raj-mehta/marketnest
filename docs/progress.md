@@ -78,3 +78,9 @@
 - **Checks / Results:**
   - `npm run typecheck && npm run build && npm run test:unit && npm run test:api && npm run test:e2e:fullstack` -> **14/14 contracts, 3/3 web unit, 14/14 API PostgreSQL tests, and 6/6 E2E tests passed**.
 - **Next:** Phase 6 — Catalogue, Inventory Ledger, Media Adapter & Storefronts.
+
+## 2026-12-25 — Phase 6: Catalogue, Inventory Ledger, Storage Adapter & Storefronts
+- **Intent:** Implement committed raster PNG seed media (`apps/web/public/seed-media/`), `StorageAdapter` (`seed_only` vs `local_dev` magic-byte & SVG/HTML rejection), seller product/variant/stock APIs, immutable `InventoryMovement` ledger, PostgreSQL `tsvector` + GIN search, SSR `/marketplace`, `/products/[id]`, `/stores/[slug]`, and Seller Catalogue UI.
+- **Checks / Results:**
+  - `npm run typecheck && npm run build && npm run test:unit && npm run test:api && npm run test:e2e:fullstack` -> **14/14 contracts, 3/3 web unit, 16/16 API PostgreSQL tests, and 6/6 E2E tests passed**.
+- **Next:** Phase 7 — Customer Shopping (Wishlist, Persistent Cart, Row-Locked Reservations, Single-Shop Checkout & Concurrent Final-Unit Tests).
