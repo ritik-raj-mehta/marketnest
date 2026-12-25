@@ -1,0 +1,20 @@
+{
+  "name": "marketnest",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MarketNest multi-vendor e-commerce marketplace portfolio demonstration",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:api": "npm --workspace=@marketnest/api run dev",
+    "dev:web": "npm --workspace=@marketnest/web run dev",
+    "build": "npm --workspace=@marketnest/contracts run build && npm --workspace=@marketnest/api run build && npm --workspace=@marketnest/web run build",
+    "test:unit": "npm --workspace=@marketnest/contracts run test",
+    "typecheck": "npm --workspace=@marketnest/contracts run typecheck"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

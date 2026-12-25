@@ -33,14 +33,18 @@ Build **MarketNest**, a multi-vendor e-commerce marketplace with individual sell
 - **Local PostgreSQL Strategy:** System PostgreSQL (`psql`/`pg_ctl`) is not installed on this Windows machine; Plan is to wire a local `embedded-postgres` dev/test harness (`scripts/`) without Docker or admin elevation, using separate `marketnest_dev` and `marketnest_test` databases.
 
 ## 5. Current Phase, Active Task & Next Task
-- **Current Phase:** Phase 1 — Architecture & Security Design (completing in this commit)
-- **Active Task:** Document system architecture, 31-entity domain model & state machines, shop-scoped RBAC & platform admin permission matrix, threat model, security controls, sandbox payment flows, and deployment topology.
+- **Current Phase:** Phase 2 — Technical Foundation (Task 2.1 complete)
+- **Active Task:** Scaffold npm workspaces (`packages/contracts`), commit `package-lock.json`, and unit-test shared integer money math, RBAC delegation helpers, state transitions, and Zod/CSV validation.
 - **Completed Features:**
   - Phase 0: Environment inspection, Git init (`main`), handover files, zero-spend cost verification.
   - Phase 1: Architecture, domain model, permissions matrix, threat model, security, payments, and deployment docs.
-- **Exact Next Task:** **Phase 2 — Technical Foundation:** Initialize npm workspaces (`apps/web`, `apps/api`, `packages/contracts`), commit `package-lock.json`, implement shared Zod contracts & deterministic integer money math, configure Prisma 7 + `embedded-postgres` local dev/test harness, implement Express core config/logging/health/error middleware, Next.js + Tailwind design system, and Vitest/Playwright test setup.
+  - Phase 2 (Task 2.1): Root npm workspace, `tsconfig.base.json`, and `@marketnest/contracts` (`money`, `permissions`, `states`, `validation`, `errors` + 14 unit tests passing).
+- **Exact Next Task:** **Phase 2 (Task 2.2):** Configure `apps/api` Prisma 7 schema covering all 31 domain entities + auth/support models, initialize `embedded-postgres` local dev/test database harness (`scripts/local-pg.mjs`), and verify SQL migrations.
 
 ## 6. Important File Paths
+- [package.json](package.json)
+- [tsconfig.base.json](tsconfig.base.json)
+- [packages/contracts/src/index.ts](packages/contracts/src/index.ts)
 - [AGENTS.md](AGENTS.md)
 - [CONTEXT.md](CONTEXT.md)
 - [README.md](README.md)
@@ -58,8 +62,11 @@ Build **MarketNest**, a multi-vendor e-commerce marketplace with individual sell
 - [docs/deployment.md](docs/deployment.md)
 
 ## 7. Commands (Current / Planned)
-- Inspect Git: `git status` and `git log -n 5 --oneline`
-- Install / dev / test / build commands will be populated in Phase 2 once workspace `package.json` is initialized.
+- Install workspaces: `npm install`
+- Typecheck contracts: `npm --workspace=@marketnest/contracts run typecheck`
+- Build contracts: `npm --workspace=@marketnest/contracts run build`
+- Unit test contracts: `npm --workspace=@marketnest/contracts run test`
+- API and Web dev/build/test commands will be added in Tasks 2.2–2.4.
 
 ## 8. Environment Variable Names Only
 `NODE_ENV`, `PORT`, `LOG_LEVEL`, `APP_URL`, `API_URL`, `ALLOWED_ORIGINS`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_APP_NAME`, `DATABASE_URL`, `DIRECT_DATABASE_URL`, `TEST_DATABASE_URL`, `PRISMA_POOL_MAX`, `BETTER_AUTH_SECRET`, `CSRF_SECRET`, `PAYMENTS_MODE`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `NEXT_PUBLIC_RAZORPAY_KEY_ID`, `STORAGE_MODE`, `EMAIL_MODE`
@@ -72,19 +79,18 @@ Build **MarketNest**, a multi-vendor e-commerce marketplace with individual sell
 - None yet. (Early hosting proof planned for Phase 3 after verifying user account eligibility.)
 
 ## 11. Last Tests Executed & Actual Results
-- **Environment check (2026-12-25):** Node `v22.18.0`, npm `11.6.0`, Corepack `0.33.0`, Git `2.42.0.windows.2`. `psql`, `pg_ctl`, `gh`, `vercel`, `neonctl`, `render` not installed.
-- **Git remote check (2026-12-25):** `git ls-remote https://github.com/ritik-raj-mehta/marketnest.git` -> `remote: Repository not found`.
-- No application tests exist yet (workspace packages created in Phase 2).
+- **2026-12-25 (`@marketnest/contracts`):** `npm --workspace=@marketnest/contracts run typecheck && npm --workspace=@marketnest/contracts run build && npm --workspace=@marketnest/contracts run test` -> **4 files, 14 tests passed** (money bounds & Hamilton allocations, RBAC delegation & entitlements, state transitions, validation & CSV sanitization).
+- **Environment check (2026-12-25):** Node `v22.18.0`, npm `11.6.0`, Corepack `0.33.0`, Git `2.42.0.windows.2`.
 
 ## 12. Known Failures & Blockers
 - **GitHub Remote Push Blocker:** `https://github.com/ritik-raj-mehta/marketnest.git` does not exist yet and `gh` CLI is not installed. Local commits are preserved cleanly; remote push awaits repository creation or remote URL from user.
-- **Local PostgreSQL Binary Missing:** System PostgreSQL is not installed locally; Phase 2 will configure user-space `embedded-postgres` for local dev and isolated integration testing without Docker.
+- **Local PostgreSQL Binary Missing:** System PostgreSQL is not installed locally; Task 2.2 will configure user-space `embedded-postgres` for local dev and isolated integration testing without Docker.
 
 ## 13. Git Commits & Push Status
-- **Previous commit:** `4b6012e` (`chore(phase-0): initialize MarketNest repo, handover, and cost controls`)
-- **Current commit:** This commit (Phase 1 architecture, domain model, permissions, threat model, security, payments, and deployment docs).
+- **Previous commit:** `603e12f` (`docs(phase-1): design architecture, domain model, RBAC matrix, threat model, and payments`)
+- **Current commit:** This commit (Phase 2 Task 2.1: npm workspace, `package-lock.json`, and `@marketnest/contracts` + unit tests).
 - **Push status:** Blocked (no remote repository exists yet; local history preserved cleanly on `main`).
-- **Uncommitted work:** None after Phase 1 commit.
+- **Uncommitted work:** None after Task 2.1 commit.
 
 ## 14. Detailed Project Documents
 - [docs/plan.md](docs/plan.md)

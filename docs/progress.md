@@ -20,3 +20,11 @@
 - **Files Created:** `docs/architecture.md`, `docs/domain-model.md`, `docs/permissions.md`, `docs/threat-model.md`, `docs/security.md`, `docs/payments.md`, `docs/deployment.md`.
 - **Checks / Results:** Cross-checked all 31 domain entities, money minor-unit invariants, 16 backend modules, 16 shop capabilities, platform admin role separation, and zero-spend/sandbox rules across docs.
 - **Next:** Phase 2 — Initialize npm workspaces (`apps/web`, `apps/api`, `packages/contracts`), shared contracts, Prisma + local PostgreSQL harness, Express foundation, Next.js foundation, and test setup.
+
+## 2026-12-25 — Phase 2 (Task 2.1): Workspace Scaffolding & `@marketnest/contracts`
+- **Intent:** Initialize root npm workspaces, `tsconfig.base.json`, `package-lock.json`, and `@marketnest/contracts` (`money.ts`, `permissions.ts`, `states.ts`, `validation.ts`, `errors.ts`).
+- **Checks / Results:**
+  - `npm --workspace=@marketnest/contracts run typecheck` -> passed (0 errors)
+  - `npm --workspace=@marketnest/contracts run build` -> passed
+  - `npm --workspace=@marketnest/contracts run test` -> **4 test files, 14 tests passed**
+- **Next:** Phase 2 (Task 2.2) — Set up `apps/api` dependencies, Prisma 7 schema (`schema.prisma`, `prisma.config.ts`), `embedded-postgres` local dev/test database helper, and initial migration.
