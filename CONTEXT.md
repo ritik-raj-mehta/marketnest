@@ -33,12 +33,11 @@ Build **MarketNest**, a multi-vendor e-commerce marketplace with individual sell
 - **Local PostgreSQL Strategy:** System PostgreSQL (`psql`/`pg_ctl`) is not installed on this Windows machine; Plan is to wire a local `embedded-postgres` dev/test harness (`scripts/`) without Docker or admin elevation, using separate `marketnest_dev` and `marketnest_test` databases.
 
 ## 5. Current Phase, Active Task & Next Task
-- **Current Phase:** Phase 14 — Final Security Regression, Backup/Restore Drill, Advisory Audit & Launch Docs (Complete)
-- **Active Task:** Execute final security regression tests (`security-regression.test.ts`), run isolated PostgreSQL backup/restore drill across all 42 tables (`backup:drill`), capture `npm audit` findings, and create `docs/testing.md`, `docs/backup-and-restore.md`, `docs/known-limitations.md`, and `docs/commercial-launch-checklist.md`.
+- **Current Phase:** Phase 15 — Local Demo Seeder, Live Screenshots, VS Code Run & Role Manual, Final Suite & Portfolio Handover (Complete)
+- **Active Task:** Complete deterministic demo seeding (`npm run seed:demo`), capture live Playwright screenshots (`docs/screenshots/`), author VS Code setup & full all-role user manual (`docs/local-run-and-user-guide.md`) and demo walkthrough (`docs/demo-script.md`), update `README.md` with Mermaid architecture diagram & CV highlights, and verify the full end-to-end test, security, performance, and restore suite.
 - **Completed Features:**
-  - Phase 0–13: Architecture, 42-model schema, Better Auth + TOTP MFA, shop-scoped RBAC, seller onboarding & subscriptions, catalog/inventory/storefronts, checkout reservations, Razorpay test mode + webhooks/refunds, fulfilment/returns/multi-shop split/settlements CSV, tiered platform admin governance (`/admin`), support disputes, notifications (`/notifications`), responsive/a11y Playwright verification across `360px`–`1440px`, bundle secret scan, and endpoint/FTS benchmarks.
-  - Phase 14: Verified security regression suite (`security-regression.test.ts`), backup/restore parity drill (`42/42` tables, `1269` rows matched against isolated `marketnest_restore_verify`), reviewed `npm audit` advisories cleanly, and wrote `docs/testing.md`, `docs/backup-and-restore.md`, `docs/known-limitations.md`, and `docs/commercial-launch-checklist.md`.
-- **Exact Next Task:** **Phase 15 — Demo Seed Data, Live Screenshots, VS Code Run Guide, Role Manual & Final Portfolio Handover:** Build `scripts/seed-demo.mjs` (`npm run seed:demo`), capture verified UI screenshots into `docs/screenshots/`, write `docs/local-run-and-user-guide.md` + `docs/demo-script.md`, add Mermaid architecture diagram & CV bullets in `README.md`, run the complete end-to-end final verification suite, and finalize `CONTEXT.md`.
+  - **Phases 0–15 Complete:** All core customer, shop owner, shop staff, moderator, support, and super-admin workflows implemented, verified, and documented across 16 modular Express modules, Next.js 16 App Router UI + BFF proxy, 42 PostgreSQL models, Better Auth cookie sessions + TOTP MFA, 16 shop-scoped capabilities + anti-escalation delegation, minor-unit multi-shop allocations, deterministic simulator + Razorpay Test Mode adapter, raw-body webhook deduplication, concurrent-safe refunds, Postgres `tsvector` FTS + lease-based jobs, security regression suite, isolated restore drill, and local demo seed/guide.
+- **Exact Next Task:** Verify live zero-card billing status cleanly on Vercel Hobby, Render Free, and Neon Free before optional external portfolio hosting (currently deferred by zero-spend verification gate in `docs/cost-controls.md`). Do **not** describe the project as production-ready for commercial launch without completing `docs/commercial-launch-checklist.md`.
 
 ## 6. Important File Paths
 - [package.json](package.json)
@@ -88,6 +87,7 @@ Build **MarketNest**, a multi-vendor e-commerce marketplace with individual sell
 - Audit client bundles for size/secrets: `npm run audit:bundles`
 - Benchmark DB query plans & local API latency: `npm run perf:check`
 - Run isolated DB backup & restore drill: `npm run backup:drill`
+- Seed local demo stores & accounts: `npm run seed:demo`
 
 ## 8. Environment Variable Names Only
 `NODE_ENV`, `PORT`, `LOG_LEVEL`, `APP_URL`, `API_URL`, `ALLOWED_ORIGINS`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_APP_NAME`, `DATABASE_URL`, `DIRECT_DATABASE_URL`, `TEST_DATABASE_URL`, `PRISMA_POOL_MAX`, `BETTER_AUTH_SECRET`, `CSRF_SECRET`, `PAYMENTS_MODE`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `NEXT_PUBLIC_RAZORPAY_KEY_ID`, `STORAGE_MODE`, `EMAIL_MODE`, `TRUST_PROXY`, `ENABLE_HSTS`, `AUTH_RATE_LIMIT_MAX`
@@ -102,21 +102,30 @@ Build **MarketNest**, a multi-vendor e-commerce marketplace with individual sell
 - Hosted Vercel / Render / Neon deployments not yet provisioned (Phase 3 verification).
 
 ## 11. Last Tests Executed & Actual Results
-- **2026-12-25 (`npm run test:api && npm run backup:drill`):**
-  - `@marketnest/api`: `12 test files, 21/21 tests passed` against local PostgreSQL (`marketnest_test`), including `security-regression.test.ts` (IDOR, role escalation, CSRF/Origin, bad webhook signature, revoked session, SVG upload block, `413` body cap, CSV formula escaping, CSP & `no-store` headers)
-  - `backup:drill`: Exported `318.8 KiB` across `42` tables, migrated fresh `marketnest_restore_verify`, restored all rows cleanly, verified **100% parity (`1269` rows restored, `0` mismatches)**
-  - `npm audit --omit=dev`: `0` critical, `4` high transitive advisories in `@prisma/config`/`prisma` CLI (`GHSA-7589-6fvf-x4pw`, `GHSA-f763-mv98-7rv9`; MySQL driver & Prisma CLI config only, non-breaking upgrades avoided and risk documented)
+- **2026-12-25 (`npm run typecheck && npm run build && npm run test:unit && npm run test:api && npm run test:e2e:fullstack && npm run audit:bundles && npm run perf:check && npm run backup:drill`):**
+  - `typecheck` & `build`: `0` errors (`contracts`, `api`, `web` 16 App Router routes built)
+  - `test:unit`: `14/14` contracts + `3/3` web component/proxy tests passed
+  - `test:api`: `12` test files, `21/21` PostgreSQL integration & security regression tests passed
+  - `test:e2e:fullstack`: `18/18` Playwright desktop + mobile browser checks passed
+  - `audit:bundles`: `28` JS chunks (`863.1 KiB` raw), `1` CSS chunk (`20.7 KiB` raw), `0` leaked secret patterns
+  - `perf:check`: FTS `EXPLAIN ANALYZE` execution `2.611 ms`; `n=40, c=5` latency `p50` `6.36–44.61 ms` (`0` failures)
+  - `backup:drill`: `377.8 KiB` snapshot across `42` tables restored into isolated `marketnest_restore_verify` (`1499` rows matched, `0` mismatches)
+  - `seed:demo`: Seeded `jaipur-brass-atelier`, `kochi-handloom-house`, `5` craft products (`7` variants), `1` pending application, delivered demo order `MN-DEMO-1001`, and `8` role accounts in local `marketnest_dev`
 
 ## 12. Known Failures & Blockers
 - **External Free-Tier Provisioning Gate (Phase 3):** `vercel`, `render`, and `neonctl` CLIs and authenticated accounts are not present locally, so actual account/workspace billing status (specifically confirming no credit card on Render) cannot be verified. Per zero-spend controls, external resources were not provisioned; deploy-ready manifests (`render.yaml`, `vercel.json`) remain prepared.
+- **Hosted Email Delivery (`EMAIL_MODE=dev_sink`):** Self-service password reset tokens log safely to the redacted local dev sink without external SMTP/email spend; hosted email recovery remains blocked until a verified zero-cost domain email provider is connected.
+- **Hosted Object Storage (`STORAGE_MODE=seed_only`):** Deployed ephemeral instances disable user uploads cleanly and render committed seed PNGs cleanly (`local_dev` uploads supported on localhost).
 
 ## 13. Git Commits & Push Status
-- **Previous commits:** `0490a47` (Phase 13 responsive/a11y E2E, bundle audit & perf check), `191da84`, `a5ebf6e`, `24856c0`, `8b4242b`, `8187460`, `82904af`, `efe9101`, `f94d98e`, `70dfadd`, `6b9fe7f`, `2adecc3`, `c8bbd70`, `75812ba`, `04dca41`, `21cb7ac`, `ebf6a3b`, `603e12f`, `4b6012e`.
-- **Current commit:** This commit (Phase 14 security regression suite, backup/restore drill, dependency audit & launch docs).
+- **Previous commits:** `4199815` (Phase 14 security regression, restore drill & launch docs), `0490a47`, `191da84`, `a5ebf6e`, `24856c0`, `8b4242b`, `8187460`, `82904af`, `efe9101`, `f94d98e`, `70dfadd`, `6b9fe7f`, `2adecc3`, `c8bbd70`, `75812ba`, `04dca41`, `21cb7ac`, `ebf6a3b`, `603e12f`, `4b6012e`.
+- **Current commit:** This commit (Phase 15 demo seeder, live screenshots, VS Code setup/all-role user manual, README architecture/CV bullets & final verification).
 - **Push status:** Ready to push to `https://github.com/ritik-raj-mehta/marketnest.git` (`main`).
-- **Uncommitted work:** None after Phase 14 commit.
+- **Uncommitted work:** None after Phase 15 commit.
 
 ## 14. Detailed Project Documents
+- [docs/local-run-and-user-guide.md](docs/local-run-and-user-guide.md)
+- [docs/demo-script.md](docs/demo-script.md)
 - [docs/plan.md](docs/plan.md)
 - [docs/progress.md](docs/progress.md)
 - [docs/cost-controls.md](docs/cost-controls.md)

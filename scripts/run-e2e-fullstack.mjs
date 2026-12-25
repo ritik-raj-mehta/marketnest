@@ -16,12 +16,12 @@ function getFreePort(preferredPort) {
       const fb = net.createServer();
       fb.unref();
       fb.on("error", reject);
-      fb.listen(0, "127.0.0.1", () => {
+      fb.listen(0, "0.0.0.0", () => {
         const addr = fb.address();
         fb.close(() => resolve(typeof addr === "object" && addr ? addr.port : preferredPort));
       });
     });
-    server.listen(preferredPort, "127.0.0.1", () => {
+    server.listen(preferredPort, "0.0.0.0", () => {
       const addr = server.address();
       server.close(() => resolve(typeof addr === "object" && addr ? addr.port : preferredPort));
     });

@@ -124,3 +124,15 @@
   - `npm run backup:drill` -> **Exported `318.8 KiB` across `42` tables, migrated `marketnest_restore_verify`, restored `1269` rows with `0` mismatches**.
   - `npm audit --omit=dev` -> Reviewed 4 transitive high advisories inside unused MySQL/Prisma CLI tooling (`GHSA-7589-6fvf-x4pw`, `GHSA-f763-mv98-7rv9`); documented without applying breaking `prisma@8` upgrade.
 - **Next:** Phase 15 — Local Demo Seeder, Live Screenshots, VS Code Run & Role Guides, Final Suite & Portfolio Handover.
+
+## 2026-12-25 — Phase 15: Demo Seeder, Screenshots, VS Code Setup & Role Guide, Final Handover
+- **Intent:** Build idempotent local demo seeding (`npm run seed:demo`), capture live UI screenshots across desktop and mobile (`docs/screenshots/`), publish comprehensive VS Code setup + step-by-step all-role manual (`docs/local-run-and-user-guide.md`) and demo script (`docs/demo-script.md`), update `README.md` with Mermaid architecture diagram & CV highlights, resolve host `0.0.0.0` port probing in scripts, and execute complete end-to-end final verification.
+- **Checks / Results (Complete Final Pass):**
+  - `npm run typecheck && npm run build` -> **0 errors (16 Next.js routes, Express API, contracts)**
+  - `npm run test:unit` -> **14/14 contracts + 3/3 web passed**
+  - `npm run test:api` -> **12 test files, 21/21 PostgreSQL integration & security tests passed**
+  - `npm run test:e2e:fullstack` -> **18/18 Playwright checks passed**
+  - `npm run audit:bundles` -> **28 JS chunks (863.1 KiB), 1 CSS chunk (20.7 KiB), 0 secret leaks**
+  - `npm run perf:check` -> **FTS `EXPLAIN ANALYZE` 2.611ms, latency `p50` 6.36–44.61ms (`0` failures)**
+  - `npm run backup:drill` -> **42/42 tables, 1499 rows restored with `0` mismatches**
+- **Next:** Optional owner-verified zero-card free-tier deployment (`docs/cost-controls.md`, `docs/deployment.md`).

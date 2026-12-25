@@ -18,7 +18,8 @@
     "test:e2e:fullstack": "node scripts/run-e2e-fullstack.mjs",
     "audit:bundles": "node scripts/audit-bundles.mjs",
     "perf:check": "node scripts/run-with-local-pg.mjs test -- node scripts/perf-check.mjs",
-    "backup:drill": "node scripts/run-with-local-pg.mjs test -- node scripts/backup-restore-drill.mjs"
+    "backup:drill": "node scripts/run-with-local-pg.mjs test -- node scripts/backup-restore-drill.mjs",
+    "seed:demo": "npm --workspace=@marketnest/contracts run build && npm --workspace=@marketnest/api run build && node scripts/seed-demo.mjs"
   },
   "devDependencies": {
     "jsdom": "^26.1.0",
