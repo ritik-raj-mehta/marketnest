@@ -33,12 +33,12 @@ Build **MarketNest**, a multi-vendor e-commerce marketplace with individual sell
 - **Local PostgreSQL Strategy:** System PostgreSQL (`psql`/`pg_ctl`) is not installed on this Windows machine; Plan is to wire a local `embedded-postgres` dev/test harness (`scripts/`) without Docker or admin elevation, using separate `marketnest_dev` and `marketnest_test` databases.
 
 ## 5. Current Phase, Active Task & Next Task
-- **Current Phase:** Phases 11 & 12 — Platform Governance, Moderation, Disputes, Notifications & Jobs (Complete)
-- **Active Task:** Implement tiered platform administration (shop moderation/suspension, listing moderation, seller plan CRUD, platform metrics, customer support disputes, payment/webhook & dead-letter job requeue diagnostics, scoped platform audit trail), notifications center, background `notification.create` job wiring, and full `/admin` + `/notifications` + dispute submission UI.
+- **Current Phase:** Phase 13 — Polish, Responsive Layout, Accessibility & Performance (Complete)
+- **Active Task:** Verify responsive breakpoints (`360px`–`1440px`), keyboard navigation, client bundle size/secret scan (`audit:bundles`), PostgreSQL query plans (`EXPLAIN ANALYZE`), and endpoint latencies (`perf:check`), recorded in `docs/performance.md`.
 - **Completed Features:**
-  - Phase 0–10: Workspace, architecture/security docs, Prisma schema/migrations, Express & Next.js foundations, BFF proxy proof, Better Auth + TOTP MFA + shop-scoped RBAC, seller onboarding & subscriptions, catalog/inventory/storefronts, checkout reservations, PaymentProvider (`simulator` & `razorpay_test`), raw-body webhooks/refunds, seller fulfilment, returns, multi-shop split orders, settlements CSV, and verified reviews.
-  - Phases 11 & 12: Tiered platform RBAC (`SUPER_ADMIN`, `MODERATOR`, `SUPPORT`) with mandatory MFA (`403 MFA_REQUIRED`), shop suspension/reactivation notifying owners and hiding storefronts, listing moderation hiding removed items from search, plan upsert & platform reports (`SUPER_ADMIN`), support disputes lifecycle & customer UI on `/orders/[id]`, dead-letter job diagnostics + requeue, scoped platform audit logs, and in-app notifications inbox (`/notifications`).
-- **Exact Next Task:** **Phase 13 — Responsive Polish, Accessibility Audit, Bundle Check & Performance Benchmarks:** Add responsive/a11y Playwright verification across 360px/390px/768px/1024px/1440px viewports, scan `.next/static` bundles for accidental secret exposure, and benchmark PostgreSQL queries & API endpoints (`docs/performance.md`).
+  - Phase 0–12: Core architecture, 42-model schema, Better Auth + TOTP MFA, shop-scoped RBAC, seller onboarding & subscriptions, catalog/inventory/storefronts, checkout reservations, Razorpay test mode + webhooks/refunds, fulfilment/returns/multi-shop split/settlements, tiered platform admin governance, support disputes, notifications, and dead-letter job recovery.
+  - Phase 13: Added `apps/web/e2e/responsive-a11y.spec.ts` (`18/18` E2E checks across 5 viewports + keyboard skip link + mobile nav drawer + unauthenticated UX), `scripts/audit-bundles.mjs` (`28` JS chunks / `863.1 KiB` raw / `0` leaked secrets), `scripts/perf-check.mjs` (`EXPLAIN ANALYZE` + `p50`/`p95` benchmarks with `0` failures), and `docs/performance.md`.
+- **Exact Next Task:** **Phase 14 — Final Security Regression Suite, Backup/Restore Drill & Launch Documentation:** Add `security-regression.test.ts`, run `pg_dump`/`psql` backup & restore verification against an isolated local verification DB (`docs/backup-and-restore.md`), check `npm audit`, and complete `docs/testing.md`, `docs/known-limitations.md`, and `docs/commercial-launch-checklist.md`.
 
 ## 6. Important File Paths
 - [package.json](package.json)
@@ -99,21 +99,20 @@ Build **MarketNest**, a multi-vendor e-commerce marketplace with individual sell
 - Hosted Vercel / Render / Neon deployments not yet provisioned (Phase 3 verification).
 
 ## 11. Last Tests Executed & Actual Results
-- **2026-12-25 (`npm run typecheck && npm run build && npm run test:unit && npm run test:api && npm run test:e2e:fullstack`):**
-  - TypeScript typecheck & workspace build (`@marketnest/contracts`, `@marketnest/api`, `@marketnest/web`, 16 Next.js routes including `/admin` & `/notifications`) passed (`0` errors)
-  - `@marketnest/contracts`: `14/14` passed
-  - `@marketnest/web` unit/component: `3/3` passed
-  - `@marketnest/api`: `11 test files, 20 tests passed` against local PostgreSQL (includes Phases 11 & 12 MFA/tiered admin RBAC, shop suspension/reactivation, listing moderation, disputes, notifications, dead-letter job requeue, plans CRUD, and platform reports)
-  - Full-stack Playwright E2E (`desktop-chrome` + `mobile-390`): `6/6` passed
+- **2026-12-25 (`npm run audit:bundles && npm run perf:check && npm run test:e2e:fullstack`):**
+  - `audit:bundles`: `28` JS chunks (`863.1 KiB` raw), `1` CSS chunk (`20.7 KiB` raw), `0` secret/env patterns leaked
+  - `perf:check`: FTS `EXPLAIN ANALYZE` execution `5.665 ms`; `n=40`, `c=5` latency checks across `/healthz`, `/readyz`, `/api/v1/public/meta`, `/api/v1/public/categories`, and `/api/v1/public/products?q=Brass` (`p50` `9.48–74.52 ms`, `p95` `24.24–101.53 ms`, `0` failures)
+  - Full-stack Playwright E2E (`desktop-chrome` + `mobile-390`, incl. `360px`/`390px`/`768px`/`1024px`/`1440px` overflow & keyboard nav): `18/18` passed
+- Previous API/unit verification (`191da84`): TypeScript typecheck, Next.js build, `14/14` contracts, `3/3` web unit, `20/20` API tests passed.
 
 ## 12. Known Failures & Blockers
 - **External Free-Tier Provisioning Gate (Phase 3):** `vercel`, `render`, and `neonctl` CLIs and authenticated accounts are not present locally, so actual account/workspace billing status (specifically confirming no credit card on Render) cannot be verified. Per zero-spend controls, external resources were not provisioned; deploy-ready manifests (`render.yaml`, `vercel.json`) remain prepared.
 
 ## 13. Git Commits & Push Status
-- **Previous commits:** `a5ebf6e` (Phases 9 & 10 fulfilment, returns, multi-shop split & settlements), `24856c0`, `8b4242b`, `8187460`, `82904af`, `efe9101`, `f94d98e`, `70dfadd`, `6b9fe7f`, `2adecc3`, `c8bbd70`, `75812ba`, `04dca41`, `21cb7ac`, `ebf6a3b`, `603e12f`, `4b6012e`.
-- **Current commit:** This commit (Phases 11 & 12 tiered platform admin governance, moderation, support disputes, notifications center & job diagnostics).
+- **Previous commits:** `191da84` (Phases 11 & 12 admin/moderation/notifications/jobs), `a5ebf6e`, `24856c0`, `8b4242b`, `8187460`, `82904af`, `efe9101`, `f94d98e`, `70dfadd`, `6b9fe7f`, `2adecc3`, `c8bbd70`, `75812ba`, `04dca41`, `21cb7ac`, `ebf6a3b`, `603e12f`, `4b6012e`.
+- **Current commit:** This commit (Phase 13 responsive/a11y Playwright verification, bundle secret audit & performance benchmarks).
 - **Push status:** Ready to push to `https://github.com/ritik-raj-mehta/marketnest.git` (`main`).
-- **Uncommitted work:** None after Phases 11 & 12 commit.
+- **Uncommitted work:** None after Phase 13 commit.
 
 ## 14. Detailed Project Documents
 - [docs/plan.md](docs/plan.md)
@@ -127,3 +126,4 @@ Build **MarketNest**, a multi-vendor e-commerce marketplace with individual sell
 - [docs/security.md](docs/security.md)
 - [docs/payments.md](docs/payments.md)
 - [docs/deployment.md](docs/deployment.md)
+- [docs/performance.md](docs/performance.md)
