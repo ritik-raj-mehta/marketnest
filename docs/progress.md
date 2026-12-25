@@ -28,3 +28,11 @@
   - `npm --workspace=@marketnest/contracts run build` -> passed
   - `npm --workspace=@marketnest/contracts run test` -> **4 test files, 14 tests passed**
 - **Next:** Phase 2 (Task 2.2) — Set up `apps/api` dependencies, Prisma 7 schema (`schema.prisma`, `prisma.config.ts`), `embedded-postgres` local dev/test database helper, and initial migration.
+
+## 2026-12-25 — Phase 2 (Tasks 2.2 & 2.3): Prisma Schema, Local PostgreSQL & Express Foundation
+- **Intent:** Define Prisma 7 schema (`42` models), generate & verify SQL migration with stock `CHECK` constraints and PostgreSQL GIN `tsvector` search trigger, wire `embedded-postgres` local dev/test harness, and build Express 5 core (`env` validation rejecting `rzp_live_*`, redacted JSON logging, `helmet` security headers, exact Origin + HMAC CSRF, PostgreSQL rate limiter, lease-based job runner, `/healthz`, `/readyz`, graceful shutdown).
+- **Checks / Results:**
+  - `npm --workspace=@marketnest/contracts run test` -> **4 test files, 14 tests passed**
+  - `npm --workspace=@marketnest/api run build` (`prisma generate && tsc`) -> **passed**
+  - `node scripts/run-with-local-pg.mjs test -- cmd /c "npx --workspace=@marketnest/api prisma migrate deploy && npm --workspace=@marketnest/api run test"` -> **3 test files, 10 tests passed**
+- **Next:** Phase 2 (Task 2.4) — Scaffold Next.js App Router frontend (`apps/web`), design tokens, accessible UI primitives, `/api/*` BFF proxy, Testing Library + Playwright setup, and deploy-ready config.
