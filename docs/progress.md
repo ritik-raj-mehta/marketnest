@@ -45,3 +45,10 @@
   - `npm run build` (`contracts`, `api`, `web` `next build`) -> passed
   - `npm --workspace=@marketnest/web run test:e2e` -> **2/2 passed** (`desktop-chrome`, `mobile-390` responsive check)
 - **Next:** Phase 3 — Early Hosting Proof / proxy verification & Phase 4 — Identity, Better Auth, TOTP MFA & Shop RBAC.
+
+## 2026-12-25 — Phase 3: Full-Stack Proxy Proof & External Provisioning Gate
+- **Intent:** Verify the Next.js `/api/*` BFF proxy, host-only cookies, `Cache-Control: private, no-store`, Origin enforcement, and CSRF protection against real running Express + PostgreSQL (`scripts/run-e2e-fullstack.mjs`), and record the external hosting provisioning gate in `docs/cost-controls.md`.
+- **Checks / Results:**
+  - `npm run test:e2e:fullstack` -> **4/4 passed** across `desktop-chrome` and `mobile-390` (`smoke.spec.ts` + `proxy-proof.spec.ts`).
+  - External Vercel Hobby / Render Free / Neon Free provisioning paused cleanly under the Strict Zero-Spend Rule because no authenticated service CLIs/accounts are present locally to verify cardless/free-tier billing status.
+- **Next:** Phase 4 — Identity, Better Auth database-backed sessions, TOTP MFA (`twoFactor`), shop-scoped RBAC, delegation guards, and isolation tests.

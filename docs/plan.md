@@ -95,5 +95,6 @@ This plan tracks Phases 0–15. Each phase is broken into focused, reviewable ta
 
 ## Phase 15 — Portfolio Handover
 - Capture UI screenshots, architecture diagram, `docs/demo-script.md`, CV summary
+- Create `docs/local-run-and-user-guide.md` covering step-by-step VS Code local run setup and complete role-by-role user workflows (Customer, Shop Owner, Shop Staff, Super Admin, Moderator, Support)
 - Verify final test suite, build, Git status, and remote push (or document blocker)
 - Write final `CONTEXT.md` update and comprehensive final report

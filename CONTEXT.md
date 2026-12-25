@@ -33,13 +33,14 @@ Build **MarketNest**, a multi-vendor e-commerce marketplace with individual sell
 - **Local PostgreSQL Strategy:** System PostgreSQL (`psql`/`pg_ctl`) is not installed on this Windows machine; Plan is to wire a local `embedded-postgres` dev/test harness (`scripts/`) without Docker or admin elevation, using separate `marketnest_dev` and `marketnest_test` databases.
 
 ## 5. Current Phase, Active Task & Next Task
-- **Current Phase:** Phase 2 — Technical Foundation (Task 2.4 complete; Phase 2 complete)
-- **Active Task:** Scaffold Next.js App Router frontend (`apps/web`), original MarketNest design system, accessible UI primitives, same-origin `/api/*` BFF proxy, Testing Library + Playwright verification, deploy-ready `render.yaml`/`vercel.json`, and manual-dispatch CI workflow.
+- **Current Phase:** Phase 3 — Early Hosting Proof (Completed locally with external provisioning blocked cleanly under zero-spend gate)
+- **Active Task:** Verify Next.js BFF proxy, host-only CSRF cookies, origin checks, and PostgreSQL stack end-to-end; document zero-spend provisioning gate for external Vercel/Render/Neon accounts.
 - **Completed Features:**
   - Phase 0: Environment inspection, Git init (`main`), handover files, zero-spend cost verification.
   - Phase 1: Architecture, domain model, permissions matrix, threat model, security, payments, and deployment docs.
-  - Phase 2: Workspace + `@marketnest/contracts` (`14/14` unit tests), Prisma 7 schema + migration + local PG harness (`10/10` API tests), Next.js 16 frontend + BFF proxy + design system (`3/3` unit/component tests + `2/2` Playwright desktop/mobile smoke tests), `render.yaml`, `vercel.json`, and manual-dispatch `.github/workflows/ci.yml`.
-- **Exact Next Task:** **Phase 3 — Early Hosting Proof / Verification:** Verify whether Vercel Hobby, Render Free, and Neon Free accounts are available and zero-spend verified (or document exact provisioning gate/blocker) and verify same-origin proxy + cookie + CSRF behavior end-to-end before proceeding to Phase 4 (Identity, Better Auth, TOTP MFA & Shop RBAC).
+  - Phase 2: Workspace + `@marketnest/contracts`, Prisma 7 schema + migration + local PG harness, Express 5 core, Next.js 16 frontend + BFF proxy, deploy-ready configs, manual CI workflow.
+  - Phase 3: Full-stack Playwright verification (`scripts/run-e2e-fullstack.mjs` + `apps/web/e2e/proxy-proof.spec.ts`) proving Next.js BFF -> Express -> PostgreSQL `no-store` headers, host-only `mn_csrf` cookie, CSRF rejection, and Origin rejection; documented external account gate in `docs/cost-controls.md`.
+- **Exact Next Task:** **Phase 4 — Identity and Permissions:** Integrate Better Auth (`better-auth` + `@better-auth/prisma-adapter`) with database-backed sessions (`cookieCache: false`), TOTP MFA (`twoFactor`), customer/seller registration & login UI, shop-scoped RBAC (`Membership`, `Role`, `Permission`, custom roles, delegation bounds, final-owner guard, ownership transfer, audit logging), and cross-shop isolation/revocation tests.
 
 ## 6. Important File Paths
 - [package.json](package.json)
@@ -85,6 +86,7 @@ Build **MarketNest**, a multi-vendor e-commerce marketplace with individual sell
 - Run contracts + web unit/component tests: `npm run test:unit`
 - Migrate & run API tests on local PG: `npm run test:api`
 - Run Playwright browser smoke tests: `npm --workspace=@marketnest/web run test:e2e`
+- Run full-stack Postgres + Express + Next.js E2E suite: `npm run test:e2e:fullstack`
 
 ## 8. Environment Variable Names Only
 `NODE_ENV`, `PORT`, `LOG_LEVEL`, `APP_URL`, `API_URL`, `ALLOWED_ORIGINS`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_APP_NAME`, `DATABASE_URL`, `DIRECT_DATABASE_URL`, `TEST_DATABASE_URL`, `PRISMA_POOL_MAX`, `BETTER_AUTH_SECRET`, `CSRF_SECRET`, `PAYMENTS_MODE`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `NEXT_PUBLIC_RAZORPAY_KEY_ID`, `STORAGE_MODE`, `EMAIL_MODE`, `TRUST_PROXY`, `ENABLE_HSTS`
@@ -99,20 +101,19 @@ Build **MarketNest**, a multi-vendor e-commerce marketplace with individual sell
 - Hosted Vercel / Render / Neon deployments not yet provisioned (Phase 3 verification).
 
 ## 11. Last Tests Executed & Actual Results
+- **2026-12-25 (`npm run test:e2e:fullstack`):** Full-stack Playwright verification against live PostgreSQL + Express + Next.js (`4/4 passed` across `desktop-chrome` and `mobile-390` — BFF proxy `/api/v1/public/meta`, `no-store`, `mn_csrf` cookie, `CSRF_INVALID`, `ORIGIN_FORBIDDEN`, responsive layout).
 - **2026-12-25 (`@marketnest/contracts`):** `4 test files, 14 tests passed`.
-- **2026-12-25 (`@marketnest/web` unit/component):** `2 test files, 3 tests passed` (Testing Library accessible mobile navigation & demo banner; BFF proxy Set-Cookie forwarding, `no-store` cache header, and `503 SERVICE_UNAVAILABLE` fallback).
-- **2026-12-25 (`@marketnest/web` E2E Playwright):** `2 passed` (`desktop-chrome` and `mobile-390` responsive overflow check against `next start`).
-- **2026-12-25 (`typecheck` & `build`):** All 3 workspaces (`contracts`, `api`, `web`) passed `tsc` and `next build`.
+- **2026-12-25 (`@marketnest/web` unit/component):** `2 test files, 3 tests passed`.
 - **2026-12-25 (`@marketnest/api`):** `3 test files, 10 tests passed` against local PostgreSQL.
 
 ## 12. Known Failures & Blockers
-- Hosted Vercel/Render/Neon CLI tools (`vercel`, `neonctl`, `render`) are not installed locally and hosted account plans require verification before provisioning in Phase 3.
+- **External Free-Tier Provisioning Gate (Phase 3):** `vercel`, `render`, and `neonctl` CLIs and authenticated accounts are not present locally, so actual account/workspace billing status (specifically confirming no credit card on Render) cannot be verified. Per zero-spend controls, external resources were not provisioned; deploy-ready manifests (`render.yaml`, `vercel.json`) remain prepared.
 
 ## 13. Git Commits & Push Status
-- **Previous commits:** `4b6012e` (Phase 0), `603e12f` (Phase 1), `ebf6a3b` (Task 2.1), `21cb7ac` (Task 2.2), `04dca41` (Task 2.3), `75812ba` (migration SQL tracking fix).
-- **Current commit:** This commit (Task 2.4 Next.js frontend, BFF proxy, design system, tests, and deploy-ready configs).
-- **Push status:** Pushing `main` to `https://github.com/ritik-raj-mehta/marketnest.git` in this task.
-- **Uncommitted work:** None after Task 2.4 commit.
+- **Previous commits:** `4b6012e` (Phase 0), `603e12f` (Phase 1), `ebf6a3b` (Task 2.1), `21cb7ac` (Task 2.2), `04dca41` (Task 2.3), `75812ba` (migration SQL tracking), `c8bbd70` (Task 2.4), `2adecc3` (tsbuildinfo gitignore).
+- **Current commit:** This commit (Phase 3 full-stack BFF/cookie/CSRF proof & zero-spend external provisioning gate).
+- **Push status:** Synced to `https://github.com/ritik-raj-mehta/marketnest.git` (`main`).
+- **Uncommitted work:** None after Phase 3 commit.
 
 ## 14. Detailed Project Documents
 - [docs/plan.md](docs/plan.md)

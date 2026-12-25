@@ -14,7 +14,8 @@
     "build": "npm --workspace=@marketnest/contracts run build && npm --workspace=@marketnest/api run build && npm --workspace=@marketnest/web run build",
     "typecheck": "npm --workspace=@marketnest/contracts run typecheck && npm --workspace=@marketnest/api run typecheck && npm --workspace=@marketnest/web run typecheck",
     "test:unit": "npm --workspace=@marketnest/contracts run test && npm --workspace=@marketnest/web run test",
-    "test:api": "node scripts/run-with-local-pg.mjs test -- cmd /c \"npx --workspace=@marketnest/api prisma migrate deploy && npm --workspace=@marketnest/api run test\""
+    "test:api": "node scripts/run-with-local-pg.mjs test -- cmd /c \"npx --workspace=@marketnest/api prisma migrate deploy && npm --workspace=@marketnest/api run test\"",
+    "test:e2e:fullstack": "node scripts/run-e2e-fullstack.mjs"
   },
   "devDependencies": {
     "jsdom": "^26.1.0",
