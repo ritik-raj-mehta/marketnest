@@ -17,7 +17,8 @@
     "test:api": "node scripts/run-with-local-pg.mjs test -- cmd /c \"npx --workspace=@marketnest/api prisma migrate deploy && npm --workspace=@marketnest/api run test\"",
     "test:e2e:fullstack": "node scripts/run-e2e-fullstack.mjs",
     "audit:bundles": "node scripts/audit-bundles.mjs",
-    "perf:check": "node scripts/run-with-local-pg.mjs test -- node scripts/perf-check.mjs"
+    "perf:check": "node scripts/run-with-local-pg.mjs test -- node scripts/perf-check.mjs",
+    "backup:drill": "node scripts/run-with-local-pg.mjs test -- node scripts/backup-restore-drill.mjs"
   },
   "devDependencies": {
     "jsdom": "^26.1.0",

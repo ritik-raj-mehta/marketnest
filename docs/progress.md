@@ -116,3 +116,11 @@
   - `npm run perf:check` -> **EXPLAIN ANALYZE FTS execution 5.665ms; p50 9.48–74.52ms across 5 public/health endpoints (`failures=0`)**.
   - `npm run test:e2e:fullstack` -> **18/18 Playwright checks passed across desktop & mobile**.
 - **Next:** Phase 14 — Security Regression Suite, Backup/Restore Drill, Dependency Audit & Launch Checklists.
+
+## 2026-12-25 — Phase 14: Security Regression Suite, Backup/Restore Drill & Launch Readiness Docs
+- **Intent:** Implement end-to-end security regression tests (`security-regression.test.ts`), automated isolated backup & restore parity drill (`backup:drill`), dependency advisory review (`npm audit`), and documentation covering testing, recovery, known limitations, and commercial launch blockers.
+- **Checks / Results:**
+  - `npm run test:api` -> **12 test files, 21/21 API PostgreSQL tests passed**.
+  - `npm run backup:drill` -> **Exported `318.8 KiB` across `42` tables, migrated `marketnest_restore_verify`, restored `1269` rows with `0` mismatches**.
+  - `npm audit --omit=dev` -> Reviewed 4 transitive high advisories inside unused MySQL/Prisma CLI tooling (`GHSA-7589-6fvf-x4pw`, `GHSA-f763-mv98-7rv9`); documented without applying breaking `prisma@8` upgrade.
+- **Next:** Phase 15 — Local Demo Seeder, Live Screenshots, VS Code Run & Role Guides, Final Suite & Portfolio Handover.
