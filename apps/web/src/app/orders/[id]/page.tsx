@@ -46,6 +46,8 @@ export default function OrderDetailPage() {
   const { identity } = useIdentity();
   const [feedback, setFeedback] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [disputeSubject, setDisputeSubject] = useState("");
+  const [disputeBody, setDisputeBody] = useState("");
 
   const detailQuery = useQuery({
     queryKey: ["orders", params.id],
@@ -109,6 +111,28 @@ export default function OrderDetailPage() {
       await detailQuery.refetch();
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Could not request return");
+    }
+  }
+
+  async function handleSubmitDispute(e: React.FormEvent) {
+    e.preventDefault();
+    if (!order) return;
+    setFeedback(null);
+    setErrorMsg(null);
+    try {
+      await apiRequest("/api/v1/disputes", {
+        method: "POST",
+        body: JSON.stringify({
+          parentOrderId: order.id,
+          subject: disputeSubject,
+          description: disputeBody,
+        }),
+      });
+      setDisputeSubject("");
+      setDisputeBody("");
+      setFeedback("Support dispute opened. Our support team will reply via your notifications inbox.");
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Could not open support dispute");
     }
   }
 
@@ -254,6 +278,47 @@ export default function OrderDetailPage() {
           ))}
         </Card>
       ) : null}
+
+      <Card className="space-y-3 p-6">
+        <h2 className="text-base font-semibold text-[#1B2420]">Need help? Open Support Dispute</h2>
+        <form onSubmit={handleSubmitDispute} className="space-y-3">
+          <div>
+            <label htmlFor="dispute-subject" className="block text-xs font-medium text-[#1B2420]">
+              Subject
+            </label>
+            <input
+              id="dispute-subject"
+              type="text"
+              required
+              minLength={4}
+              maxLength={140}
+              value={disputeSubject}
+              onChange={(e) => setDisputeSubject(e.target.value)}
+              placeholder="e.g. Damaged packaging or delayed shipment"
+              className="mt-1 min-h-11 w-full rounded-lg border border-[#D4CBB9] bg-white px-3 text-sm"
+            />
+          </div>
+          <div>
+            <label htmlFor="dispute-body" className="block text-xs font-medium text-[#1B2420]">
+              Details
+            </label>
+            <textarea
+              id="dispute-body"
+              required
+              minLength={10}
+              maxLength={2000}
+              rows={3}
+              value={disputeBody}
+              onChange={(e) => setDisputeBody(e.target.value)}
+              placeholder="Describe the issue clearly for platform support..."
+              className="mt-1 w-full rounded-lg border border-[#D4CBB9] bg-white p-3 text-sm"
+            />
+          </div>
+          <Button type="submit" size="sm" variant="secondary">
+            Submit Support Dispute
+          </Button>
+        </form>
+      </Card>
     </div>
   );
 }

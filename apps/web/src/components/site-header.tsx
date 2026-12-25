@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOut, Menu, ShieldAlert, ShoppingBag, Store, User, X } from "lucide-react";
+import { Bell, LogOut, Menu, ShieldAlert, ShoppingBag, Store, User, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -55,6 +55,16 @@ export function SiteShellHeader() {
           <Link href="/seller" className="text-sm font-medium text-[#1B2420] hover:text-[#163A32]">
             Seller Studio
           </Link>
+          {identity ? (
+            <Link
+              href="/notifications"
+              aria-label="Notifications"
+              className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-[#1B2420] hover:text-[#163A32]"
+            >
+              <Bell className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden lg:inline">Inbox</span>
+            </Link>
+          ) : null}
           {identity?.user.platformRole && identity.user.platformRole !== "USER" ? (
             <Link href="/admin" className="text-sm font-medium text-[#1B2420] hover:text-[#163A32]">
               Platform Admin
@@ -122,19 +132,37 @@ export function SiteShellHeader() {
               Marketplace
             </Link>
             <Link
+              href="/orders"
+              onClick={() => setMobileOpen(false)}
+              className="flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-[#1B2420] hover:bg-white"
+            >
+              Orders
+            </Link>
+            <Link
               href="/seller"
               onClick={() => setMobileOpen(false)}
               className="flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-[#1B2420] hover:bg-white"
             >
               Seller Studio
             </Link>
-            <Link
-              href="/seller/team"
-              onClick={() => setMobileOpen(false)}
-              className="flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-[#1B2420] hover:bg-white"
-            >
-              Shop Staff &amp; Roles
-            </Link>
+            {identity ? (
+              <Link
+                href="/notifications"
+                onClick={() => setMobileOpen(false)}
+                className="flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-[#1B2420] hover:bg-white"
+              >
+                Notifications
+              </Link>
+            ) : null}
+            {identity?.user.platformRole && identity.user.platformRole !== "USER" ? (
+              <Link
+                href="/admin"
+                onClick={() => setMobileOpen(false)}
+                className="flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-[#1B2420] hover:bg-white"
+              >
+                Platform Admin
+              </Link>
+            ) : null}
             <Link
               href="/cart"
               onClick={() => setMobileOpen(false)}

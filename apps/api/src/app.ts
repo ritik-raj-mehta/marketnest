@@ -35,6 +35,11 @@ import {
   createCustomerOrderActionsRouter,
   createShopOrdersRouter,
 } from "./modules/orders/router.js";
+import {
+  createAdminPlatformRouter,
+  createCustomerDisputesRouter,
+} from "./modules/moderation/router.js";
+import { createNotificationsRouter } from "./modules/notifications/router.js";
 import { createPaymentProvider, type PaymentProvider } from "./modules/payments/provider.js";
 import {
   createAdminRefundsRouter,
@@ -190,9 +195,12 @@ export function createApp(ctx: AppContext): Express {
   app.use("/api/v1/orders", createCustomerOrdersRouter(ctx.db.prisma));
   app.use("/api/v1/orders", createCustomerOrderActionsRouter(ctx.db.prisma, ctx.paymentProvider));
   app.use("/api/v1/returns", createCustomerReturnsRouter(ctx.db.prisma));
+  app.use("/api/v1/disputes", createCustomerDisputesRouter(ctx.db.prisma));
+  app.use("/api/v1/notifications", createNotificationsRouter(ctx.db.prisma, ctx.config));
   app.use("/api/v1/seller-applications", createSellerApplicationsRouter(ctx.db.prisma));
   app.use("/api/v1/admin/seller-applications", createAdminApplicationsRouter(ctx.db.prisma));
   app.use("/api/v1/admin/refunds", createAdminRefundsRouter(ctx.db.prisma, ctx.paymentProvider));
+  app.use("/api/v1/admin", createAdminPlatformRouter(ctx.db.prisma, ctx.jobs));
   app.use("/api/v1/staff-invitations", createStaffInvitationsAcceptRouter(ctx.db.prisma));
   app.use("/api/v1/shops/:shopId/roles", createShopRolesRouter(ctx.db.prisma));
   app.use("/api/v1/shops/:shopId/staff", createShopMembershipsRouter(ctx.db.prisma));
@@ -227,6 +235,18 @@ export function createDefaultAppContext(
   isShuttingDown: () => boolean,
 ): AppContext {
   const jobs = createJobRunner(db.prisma, logger);
+  jobs.register("notification.create", async (payload) => {
+    const p = payload as { userId: string; type: string; title: string; body: string; linkPath?: string };
+    await db.prisma.notification.create({
+      data: {
+        userId: p.userId,
+        type: p.type,
+        title: p.title,
+        body: p.body,
+        linkPath: p.linkPath ?? null,
+      },
+    });
+  });
   const auth = createAuth(config, db.prisma, logger);
   const storage = createStorageAdapter(
     config,

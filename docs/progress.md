@@ -102,3 +102,9 @@
 - **Checks / Results:**
   - `npm run typecheck && npm run build && npm run test:unit && npm run test:api && npm run test:e2e:fullstack` -> **14/14 contracts, 3/3 web unit, 19/19 API PostgreSQL tests, and 6/6 E2E tests passed**.
 - **Next:** Phases 11 & 12 — Tiered Platform Administration, Moderation, Disputes, Notifications & Background Jobs.
+
+## 2026-12-25 — Phases 11 & 12: Tiered Platform Governance, Moderation, Disputes, Notifications & Jobs
+- **Intent:** Implement MFA-gated tiered platform admin APIs & UI (`/admin`), storefront/listing moderation hiding suspended shops and removed listings publicly, plan CRUD and platform metrics (`SUPER_ADMIN`), customer support disputes (`/orders/[id]` & `/api/v1/disputes`), dead-letter job requeue diagnostics, `notification.create` background handler, and `/notifications` inbox.
+- **Checks / Results:**
+  - `npm run typecheck && npm run build && npm run test:unit && npm run test:api && npm run test:e2e:fullstack` -> **0 typecheck/build errors, 14/14 contracts, 3/3 web unit, 20/20 API PostgreSQL tests (11 files), and 6/6 E2E tests passed**.
+- **Next:** Phase 13 — Responsive Layout Verification, Accessibility Audit, Bundle Check & Performance Benchmarks.
