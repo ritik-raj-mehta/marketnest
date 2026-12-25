@@ -16,7 +16,7 @@ dist/
 build/
 .turbo/
 .vercel/
-tsconfig.tsbuildinfo
+*.tsbuildinfo
 next-env.d.ts
 
 # Local PostgreSQL data & dev artifacts
