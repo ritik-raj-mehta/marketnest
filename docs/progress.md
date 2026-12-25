@@ -66,3 +66,9 @@
   - `npm --workspace=@marketnest/api run build` -> passed
   - `npm run test:api` -> **5 test files, 13 tests passed**
 - **Next:** Phase 4 (Task 4.3) — Build Login, Register, TOTP MFA, Account (Profile/Sessions/Addresses), and Seller Team & Roles management UI in `apps/web` + Playwright E2E checks.
+
+## 2026-12-25 — Phase 4 (Task 4.3): Auth, MFA, Account & Seller Team UI
+- **Intent:** Build `/auth/login`, `/auth/register`, `/account` (TOTP MFA setup, saved addresses, session list & revocation, staff invite acceptance), `/seller/team` (team roster, invitations, custom role builder, shop audit feed), live header session state, and Playwright full-stack browser tests.
+- **Checks / Results:**
+  - `npm run typecheck && npm run test:unit && npm run build && npm run test:e2e:fullstack` -> **14/14 contracts + 3/3 web unit + 6/6 E2E browser tests passed** across `desktop-chrome` and `mobile-390`.
+- **Next:** Phase 5 — Seller onboarding, subscription plans, entitlements, simulated/sandbox billing, and expiry restriction policy.

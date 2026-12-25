@@ -33,12 +33,12 @@ Build **MarketNest**, a multi-vendor e-commerce marketplace with individual sell
 - **Local PostgreSQL Strategy:** System PostgreSQL (`psql`/`pg_ctl`) is not installed on this Windows machine; Plan is to wire a local `embedded-postgres` dev/test harness (`scripts/`) without Docker or admin elevation, using separate `marketnest_dev` and `marketnest_test` databases.
 
 ## 5. Current Phase, Active Task & Next Task
-- **Current Phase:** Phase 4 — Identity and Permissions (Tasks 4.1–4.2 complete; Task 4.3 active next)
-- **Active Task:** Implement shop-scoped RBAC (`permissions`, `memberships`), default & custom roles, delegation anti-escalation checks, staff invitations, final-owner guard, MFA-verified ownership transfer, shop audit logs, and cross-shop isolation/revocation tests.
+- **Current Phase:** Phase 4 — Identity and Permissions (Tasks 4.1–4.3 complete; Phase 4 complete)
+- **Active Task:** Build customer/seller authentication (`/auth/login`, `/auth/register`, TOTP MFA), `/account` (MFA setup, saved addresses, active sessions, invite acceptance), and `/seller/team` (staff & custom role builder, shop audit view) with Playwright E2E verification.
 - **Completed Features:**
   - Phase 0–3: Workspace, architecture/security/payment docs, Prisma schema/migrations, Express & Next.js foundations, full-stack BFF proxy proof.
-  - Phase 4 (Tasks 4.1–4.2): Better Auth (`cookieCache: false`, `input: false` on `platformRole`), `twoFactor` TOTP MFA, session revocation, user-scoped addresses, shop-scoped 16-capability RBAC, custom roles, delegation bounds, staff invitations, final-owner protection, MFA-verified ownership transfer, and `13/13` API tests passing.
-- **Exact Next Task:** **Phase 4 (Task 4.3):** Build customer/seller/staff authentication, TOTP MFA setup, account profile/addresses/sessions, and shop staff/custom-roles UI in `apps/web` with Playwright E2E verification.
+  - Phase 4: Better Auth DB sessions (`cookieCache: false`, `input: false` on `platformRole`), `twoFactor` TOTP MFA, session revocation, user-scoped addresses, shop-scoped 16-capability RBAC, custom roles, delegation anti-escalation, final-owner guard, MFA-verified ownership transfer, and full Auth/Account/RBAC UI (`13/13` API tests + `6/6` fullstack E2E tests passing).
+- **Exact Next Task:** **Phase 5 — Seller Onboarding and Subscription Plans:** Implement seller shop application & admin approval flow (synthetic demo onboarding, no real KYC), seller `Plan` catalog seeding, subscription activation/renewal via simulator & optional Razorpay test mode, plan entitlements (`maxActiveProducts`, `maxStaffSeats`, `commissionBps`), and expiry/grace restriction policy (blocking new selling while preserving order fulfilment/refunds/support).
 
 ## 6. Important File Paths
 - [package.json](package.json)
@@ -99,18 +99,20 @@ Build **MarketNest**, a multi-vendor e-commerce marketplace with individual sell
 - Hosted Vercel / Render / Neon deployments not yet provisioned (Phase 3 verification).
 
 ## 11. Last Tests Executed & Actual Results
-- **2026-12-25 (`@marketnest/api`):** `5 test files, 13 tests passed` against local PostgreSQL (includes owner MFA enforcement, privilege escalation blocks, final owner protection, cross-shop isolation, immediate revocation, ownership transfer, and audit entries).
-- **2026-12-25 (`npm run test:e2e:fullstack`):** `4/4 passed` across `desktop-chrome` and `mobile-390`.
-- **2026-12-25 (`@marketnest/contracts` & `@marketnest/web`):** `14/14` and `3/3` unit/component tests passed.
+- **2026-12-25 (`npm run typecheck && npm run test:unit && npm run build && npm run test:e2e:fullstack`):**
+  - `@marketnest/contracts`: `14/14` passed
+  - `@marketnest/web` unit/component: `3/3` passed
+  - Full-stack Playwright E2E (`desktop-chrome` + `mobile-390`): `6/6` passed (home responsive smoke, BFF proxy/CSRF/origin checks, registration -> session -> address CRUD -> reload persistence)
+- **2026-12-25 (`@marketnest/api`):** `5 test files, 13 tests passed` against local PostgreSQL.
 
 ## 12. Known Failures & Blockers
 - **External Free-Tier Provisioning Gate (Phase 3):** `vercel`, `render`, and `neonctl` CLIs and authenticated accounts are not present locally, so actual account/workspace billing status (specifically confirming no credit card on Render) cannot be verified. Per zero-spend controls, external resources were not provisioned; deploy-ready manifests (`render.yaml`, `vercel.json`) remain prepared.
 
 ## 13. Git Commits & Push Status
-- **Previous commits:** `70dfadd` (Task 4.1 Identity/Auth/MFA), `6b9fe7f`, `2adecc3`, `c8bbd70`, `75812ba`, `04dca41`, `21cb7ac`, `ebf6a3b`, `603e12f`, `4b6012e`.
-- **Current commit:** This commit (Task 4.2 shop-scoped RBAC, custom roles, invitations, ownership transfer & isolation tests).
+- **Previous commits:** `f94d98e` (Task 4.2 RBAC & isolation), `70dfadd`, `6b9fe7f`, `2adecc3`, `c8bbd70`, `75812ba`, `04dca41`, `21cb7ac`, `ebf6a3b`, `603e12f`, `4b6012e`.
+- **Current commit:** This commit (Task 4.3 Auth, MFA, Account & Seller Team UI + Playwright E2E verification).
 - **Push status:** Synced to `https://github.com/ritik-raj-mehta/marketnest.git` (`main`).
-- **Uncommitted work:** None after Task 4.2 commit.
+- **Uncommitted work:** None after Task 4.3 commit.
 
 ## 14. Detailed Project Documents
 - [docs/plan.md](docs/plan.md)

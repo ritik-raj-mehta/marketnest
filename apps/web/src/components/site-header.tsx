@@ -1,12 +1,23 @@
 "use client";
 
-import { Menu, ShieldAlert, ShoppingBag, Store, X } from "lucide-react";
+import { LogOut, Menu, ShieldAlert, ShoppingBag, Store, User, X } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useIdentity } from "@/features/auth/use-session";
 import { Badge } from "./ui";
 
 export function SiteShellHeader() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { identity, signOut } = useIdentity();
+  const router = useRouter();
+
+  async function handleSignOut() {
+    await signOut();
+    setMobileOpen(false);
+    router.push("/");
+    router.refresh();
+  }
 
   return (
     <header className="border-b border-[#E3DACB] bg-white">
@@ -34,16 +45,18 @@ export function SiteShellHeader() {
           </span>
         </div>
 
-        <nav aria-label="Primary navigation" className="hidden items-center gap-6 md:flex">
+        <nav aria-label="Primary navigation" className="hidden items-center gap-5 md:flex">
           <Link href="/marketplace" className="text-sm font-medium text-[#1B2420] hover:text-[#163A32]">
             Marketplace
           </Link>
           <Link href="/seller" className="text-sm font-medium text-[#1B2420] hover:text-[#163A32]">
             Seller Studio
           </Link>
-          <Link href="/admin" className="text-sm font-medium text-[#1B2420] hover:text-[#163A32]">
-            Platform Admin
-          </Link>
+          {identity?.user.platformRole && identity.user.platformRole !== "USER" ? (
+            <Link href="/admin" className="text-sm font-medium text-[#1B2420] hover:text-[#163A32]">
+              Platform Admin
+            </Link>
+          ) : null}
           <Link
             href="/cart"
             className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-[#D4CBB9] px-3 text-sm font-medium text-[#1B2420] hover:bg-[#F2ECE1]"
@@ -51,12 +64,32 @@ export function SiteShellHeader() {
             <ShoppingBag className="h-4 w-4" aria-hidden="true" />
             <span>Cart</span>
           </Link>
-          <Link
-            href="/auth/login"
-            className="inline-flex min-h-11 items-center rounded-lg bg-[#163A32] px-4 text-sm font-medium text-white hover:bg-[#0F2A24]"
-          >
-            Sign in
-          </Link>
+          {identity ? (
+            <div className="flex items-center gap-2">
+              <Link
+                href="/account"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-[#D4CBB9] bg-[#FAF7F2] px-3 text-sm font-medium text-[#163A32] hover:bg-[#F2ECE1]"
+              >
+                <User className="h-4 w-4" aria-hidden="true" />
+                <span className="max-w-32 truncate">{identity.user.name}</span>
+              </Link>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                aria-label="Sign out"
+                className="inline-flex min-h-11 items-center gap-1 rounded-lg px-3 text-sm font-medium text-[#526059] hover:bg-[#F2ECE1] hover:text-[#1B2420]"
+              >
+                <LogOut className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          ) : (
+            <Link
+              href="/auth/login"
+              className="inline-flex min-h-11 items-center rounded-lg bg-[#163A32] px-4 text-sm font-medium text-white hover:bg-[#0F2A24]"
+            >
+              Sign in
+            </Link>
+          )}
         </nav>
 
         <button
@@ -93,11 +126,11 @@ export function SiteShellHeader() {
               Seller Studio
             </Link>
             <Link
-              href="/admin"
+              href="/seller/team"
               onClick={() => setMobileOpen(false)}
               className="flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-[#1B2420] hover:bg-white"
             >
-              Platform Admin
+              Shop Staff &amp; Roles
             </Link>
             <Link
               href="/cart"
@@ -106,13 +139,32 @@ export function SiteShellHeader() {
             >
               Cart
             </Link>
-            <Link
-              href="/auth/login"
-              onClick={() => setMobileOpen(false)}
-              className="flex min-h-11 items-center justify-center rounded-lg bg-[#163A32] px-4 text-sm font-medium text-white"
-            >
-              Sign in
-            </Link>
+            {identity ? (
+              <>
+                <Link
+                  href="/account"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-[#163A32] hover:bg-white"
+                >
+                  Account ({identity.user.name})
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  className="flex min-h-11 items-center justify-center rounded-lg border border-[#D4CBB9] bg-white px-4 text-sm font-medium text-[#1B2420]"
+                >
+                  Sign out
+                </button>
+              </>
+            ) : (
+              <Link
+                href="/auth/login"
+                onClick={() => setMobileOpen(false)}
+                className="flex min-h-11 items-center justify-center rounded-lg bg-[#163A32] px-4 text-sm font-medium text-white"
+              >
+                Sign in
+              </Link>
+            )}
           </div>
         </nav>
       ) : null}
