@@ -33,12 +33,12 @@ Build **MarketNest**, a multi-vendor e-commerce marketplace with individual sell
 - **Local PostgreSQL Strategy:** System PostgreSQL (`psql`/`pg_ctl`) is not installed on this Windows machine; Plan is to wire a local `embedded-postgres` dev/test harness (`scripts/`) without Docker or admin elevation, using separate `marketnest_dev` and `marketnest_test` databases.
 
 ## 5. Current Phase, Active Task & Next Task
-- **Current Phase:** Phase 7 — Customer Shopping & Checkout (Complete)
-- **Active Task:** Implement customer wishlist, persistent cart, server-authoritative pricing & Hamilton proportional allocation (`pricing.ts`), row-locked `Reservation` checkout, duplicate-click idempotency, late post-expiry exception handling, deterministic payment simulator, concurrent final-unit PostgreSQL integration tests, and `/cart`, `/checkout`, `/orders` UI.
+- **Current Phase:** Phase 8 — Razorpay Test Mode, Webhooks, Reconciliation & Refunds (Complete)
+- **Active Task:** Implement `PaymentProvider` adapter (`simulator` & `razorpay_test`), raw-body HMAC webhook signature verification with `ProviderEvent` deduplication & out-of-order safety, server-side payment reconciliation, and row-locked concurrent-safe refunds.
 - **Completed Features:**
-  - Phase 0–6: Workspace, architecture/security docs, Prisma schema/migrations, Express & Next.js foundations, BFF proxy proof, Better Auth + TOTP MFA + shop-scoped RBAC, seller onboarding & subscriptions, catalog, inventory ledger & SSR storefronts.
-  - Phase 7: Wishlist, persistent cart, minor-unit checkout pricing (`CRAFT10`, `WELCOME100`, free shipping >= ₹999), `FOR UPDATE` row-locked reservations, concurrent final-unit prevention, expired-reservation reclamation & late payment refund-exception routing, `/cart`, `/checkout`, `/orders` UI (`17/17` API tests passing).
-- **Exact Next Task:** **Phase 8 & 9 — Razorpay Test Mode, Webhooks, Reconciliation, Refunds & Seller Fulfilment:** Implement `PaymentProvider` adapter (`simulator` & `razorpay_test`), raw-body HMAC webhook signature verification with `ProviderEvent` deduplication & out-of-order safety, server-side payment reconciliation, concurrent over-refund lock, seller order queue, simulated shipment tracking, cancellation, return review, and stock restoration ledger entries.
+  - Phase 0–7: Workspace, architecture/security docs, Prisma schema/migrations, Express & Next.js foundations, BFF proxy proof, Better Auth + TOTP MFA + shop-scoped RBAC, seller onboarding & subscriptions, catalog/inventory/storefronts, cart/reservations/single-shop checkout.
+  - Phase 8: `PaymentProvider` interface (`SimulatorPaymentProvider` + `RazorpayTestPaymentProvider`), Razorpay order & verification routes, direct raw-body webhook handler (`ProviderEvent` deduplication + monotone out-of-order safety), timeout reconciliation, and concurrent-safe refunds (`18/18` API tests passing).
+- **Exact Next Task:** **Phase 9 — Seller Fulfilment, Returns & Verified Reviews:** Implement seller order queue, simulated shipment tracking & state transitions, customer order cancellation & return requests, seller return approval + refund linkage + explicit stock restoration ledger entries, verified-purchase product reviews, and Seller Orders + Settlements UI.
 
 ## 6. Important File Paths
 - [package.json](package.json)
@@ -99,20 +99,17 @@ Build **MarketNest**, a multi-vendor e-commerce marketplace with individual sell
 - Hosted Vercel / Render / Neon deployments not yet provisioned (Phase 3 verification).
 
 ## 11. Last Tests Executed & Actual Results
-- **2026-12-25 (`npm run typecheck && npm run build && npm run test:unit && npm run test:api && npm run test:e2e:fullstack`):**
-  - `@marketnest/contracts`: `14/14` passed
-  - `@marketnest/web` unit/component: `3/3` passed
-  - `@marketnest/api`: `8 test files, 17 tests passed` against local PostgreSQL (includes Phase 7 concurrent final-unit checkout race, duplicate-click idempotency, cross-customer order IDOR block, expired reservation reclaim, and late-payment refund-exception safety)
-  - Full-stack Playwright E2E (`desktop-chrome` + `mobile-390`): `6/6` passed
+- **2026-12-25 (`@marketnest/api`):** `9 test files, 18 tests passed` against local PostgreSQL (includes Phase 8 raw-body HMAC webhook verification, duplicate event deduplication, out-of-order `payment.failed` safety, and concurrent over-refund blocking).
+- **2026-12-25 (`@marketnest/contracts` & `@marketnest/web`):** `14/14` and `3/3` unit/component tests; `6/6` fullstack E2E tests passed in Phase 7.
 
 ## 12. Known Failures & Blockers
 - **External Free-Tier Provisioning Gate (Phase 3):** `vercel`, `render`, and `neonctl` CLIs and authenticated accounts are not present locally, so actual account/workspace billing status (specifically confirming no credit card on Render) cannot be verified. Per zero-spend controls, external resources were not provisioned; deploy-ready manifests (`render.yaml`, `vercel.json`) remain prepared.
 
 ## 13. Git Commits & Push Status
-- **Previous commits:** `8187460` (Phase 6 catalog/storefronts), `82904af`, `efe9101`, `f94d98e`, `70dfadd`, `6b9fe7f`, `2adecc3`, `c8bbd70`, `75812ba`, `04dca41`, `21cb7ac`, `ebf6a3b`, `603e12f`, `4b6012e`.
-- **Current commit:** This commit (Phase 7 wishlist, cart, reservations, single-shop checkout & UI).
+- **Previous commits:** `8b4242b` (Phase 7 shopping/checkout), `8187460`, `82904af`, `efe9101`, `f94d98e`, `70dfadd`, `6b9fe7f`, `2adecc3`, `c8bbd70`, `75812ba`, `04dca41`, `21cb7ac`, `ebf6a3b`, `603e12f`, `4b6012e`.
+- **Current commit:** This commit (Phase 8 Razorpay test adapter, webhooks, reconciliation & refunds).
 - **Push status:** Synced to `https://github.com/ritik-raj-mehta/marketnest.git` (`main`).
-- **Uncommitted work:** None after Phase 7 commit.
+- **Uncommitted work:** None after Phase 8 commit.
 
 ## 14. Detailed Project Documents
 - [docs/plan.md](docs/plan.md)

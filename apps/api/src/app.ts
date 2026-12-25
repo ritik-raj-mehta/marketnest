@@ -31,6 +31,13 @@ import {
 } from "./modules/checkout/service.js";
 import { createIdentityRouter } from "./modules/identity/router.js";
 import { createShopInventoryRouter } from "./modules/inventory/router.js";
+import { createPaymentProvider, type PaymentProvider } from "./modules/payments/provider.js";
+import {
+  createAdminRefundsRouter,
+  createPaymentsRouter,
+  createRazorpayWebhookRouter,
+  createShopRefundsRouter,
+} from "./modules/payments/router.js";
 import {
   createShopGovernanceRouter,
   createShopMembershipsRouter,
@@ -52,6 +59,7 @@ export interface AppContext {
   jobs: JobRunner;
   auth: MarketNestAuth;
   storage: StorageAdapter;
+  paymentProvider: PaymentProvider;
   isShuttingDown: () => boolean;
 }
 
@@ -96,6 +104,10 @@ export function createApp(ctx: AppContext): Express {
   app.use(
     "/api/v1/webhooks/razorpay",
     express.raw({ type: "application/json", limit: "128kb" }),
+  );
+  app.use(
+    "/api/v1/webhooks/razorpay",
+    createRazorpayWebhookRouter(ctx.db.prisma, ctx.paymentProvider, ctx.logger),
   );
   app.use(express.json({ limit: "256kb" }));
 
@@ -165,15 +177,18 @@ export function createApp(ctx: AppContext): Express {
   app.use("/api/v1/wishlist", createWishlistRouter(ctx.db.prisma));
   app.use("/api/v1/cart", createCartRouter(ctx.db.prisma));
   app.use("/api/v1/checkout", createCheckoutRouter(ctx.db.prisma, ctx.config));
+  app.use("/api/v1/payments", createPaymentsRouter(ctx.db.prisma, ctx.config, ctx.paymentProvider));
   app.use("/api/v1/orders", createCustomerOrdersRouter(ctx.db.prisma));
   app.use("/api/v1/seller-applications", createSellerApplicationsRouter(ctx.db.prisma));
   app.use("/api/v1/admin/seller-applications", createAdminApplicationsRouter(ctx.db.prisma));
+  app.use("/api/v1/admin/refunds", createAdminRefundsRouter(ctx.db.prisma, ctx.paymentProvider));
   app.use("/api/v1/staff-invitations", createStaffInvitationsAcceptRouter(ctx.db.prisma));
   app.use("/api/v1/shops/:shopId/roles", createShopRolesRouter(ctx.db.prisma));
   app.use("/api/v1/shops/:shopId/staff", createShopMembershipsRouter(ctx.db.prisma));
   app.use("/api/v1/shops/:shopId/subscription", createShopSubscriptionsRouter(ctx.db.prisma, ctx.config));
   app.use("/api/v1/shops/:shopId/products", createSellerCatalogRouter(ctx.db.prisma, ctx.storage));
   app.use("/api/v1/shops/:shopId/inventory", createShopInventoryRouter(ctx.db.prisma));
+  app.use("/api/v1/shops/:shopId/orders", createShopRefundsRouter(ctx.db.prisma, ctx.paymentProvider));
   app.use("/api/v1/shops/:shopId", createShopSettingsRouter(ctx.db.prisma));
   app.use("/api/v1/shops/:shopId", createShopGovernanceRouter(ctx.db.prisma));
 
@@ -203,5 +218,6 @@ export function createDefaultAppContext(
     config,
     path.resolve(process.cwd(), ".local-uploads"),
   );
-  return { config, db, logger, jobs, auth, storage, isShuttingDown };
+  const paymentProvider = createPaymentProvider(config);
+  return { config, db, logger, jobs, auth, storage, paymentProvider, isShuttingDown };
 }

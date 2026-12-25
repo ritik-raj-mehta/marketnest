@@ -90,3 +90,9 @@
 - **Checks / Results:**
   - `npm run typecheck && npm run build && npm run test:unit && npm run test:api && npm run test:e2e:fullstack` -> **14/14 contracts, 3/3 web unit, 17/17 API PostgreSQL tests, and 6/6 E2E tests passed**.
 - **Next:** Phases 8 & 9 — Razorpay Test Mode Adapter, Raw-Body Webhooks, Reconciliation, Refunds, Seller Fulfilment & Returns.
+
+## 2026-12-25 — Phase 8: Razorpay Test Mode, Webhooks, Reconciliation & Concurrent-Safe Refunds
+- **Intent:** Implement `PaymentProvider` (`SimulatorPaymentProvider` + `RazorpayTestPaymentProvider`), Razorpay order & verification APIs, reconciliation route, raw-body HMAC webhook handler with `ProviderEvent` deduplication & monotone out-of-order handling, and row-locked concurrent-safe refunds.
+- **Checks / Results:**
+  - `npm --workspace=@marketnest/api run build && npm run test:api` -> **9 test files, 18 tests passed**.
+- **Next:** Phase 9 — Seller Fulfilment Queue, Simulated Shipment Tracking, Cancellations, Return Requests, Restock Ledger & Verified Reviews.
