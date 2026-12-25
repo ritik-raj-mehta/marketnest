@@ -33,12 +33,12 @@ Build **MarketNest**, a multi-vendor e-commerce marketplace with individual sell
 - **Local PostgreSQL Strategy:** System PostgreSQL (`psql`/`pg_ctl`) is not installed on this Windows machine; Plan is to wire a local `embedded-postgres` dev/test harness (`scripts/`) without Docker or admin elevation, using separate `marketnest_dev` and `marketnest_test` databases.
 
 ## 5. Current Phase, Active Task & Next Task
-- **Current Phase:** Phase 4 — Identity and Permissions (Task 4.1 complete; Task 4.2 active next)
-- **Active Task:** Integrate Better Auth database-backed sessions, TOTP MFA (`twoFactor`), dev-sink password reset without token leakage, profile/session/address endpoints, and PostgreSQL integration tests.
+- **Current Phase:** Phase 4 — Identity and Permissions (Tasks 4.1–4.2 complete; Task 4.3 active next)
+- **Active Task:** Implement shop-scoped RBAC (`permissions`, `memberships`), default & custom roles, delegation anti-escalation checks, staff invitations, final-owner guard, MFA-verified ownership transfer, shop audit logs, and cross-shop isolation/revocation tests.
 - **Completed Features:**
   - Phase 0–3: Workspace, architecture/security/payment docs, Prisma schema/migrations, Express & Next.js foundations, full-stack BFF proxy proof.
-  - Phase 4 (Task 4.1): Better Auth (`cookieCache: false`, `input: false` on `platformRole`), `twoFactor` TOTP MFA, session revocation, user-scoped addresses, `EmailOutbox` dev sink, and `12/12` API tests passing.
-- **Exact Next Task:** **Phase 4 (Task 4.2):** Implement shop-scoped RBAC (`permissions`, `memberships`), canonical 16-permission seeding, default & custom roles, delegation anti-escalation checks, staff invitations & immediate revocation, final-owner protection, MFA-verified ownership transfer, and cross-shop isolation tests.
+  - Phase 4 (Tasks 4.1–4.2): Better Auth (`cookieCache: false`, `input: false` on `platformRole`), `twoFactor` TOTP MFA, session revocation, user-scoped addresses, shop-scoped 16-capability RBAC, custom roles, delegation bounds, staff invitations, final-owner protection, MFA-verified ownership transfer, and `13/13` API tests passing.
+- **Exact Next Task:** **Phase 4 (Task 4.3):** Build customer/seller/staff authentication, TOTP MFA setup, account profile/addresses/sessions, and shop staff/custom-roles UI in `apps/web` with Playwright E2E verification.
 
 ## 6. Important File Paths
 - [package.json](package.json)
@@ -99,7 +99,7 @@ Build **MarketNest**, a multi-vendor e-commerce marketplace with individual sell
 - Hosted Vercel / Render / Neon deployments not yet provisioned (Phase 3 verification).
 
 ## 11. Last Tests Executed & Actual Results
-- **2026-12-25 (`@marketnest/api`):** `4 test files, 12 tests passed` against local PostgreSQL (includes Better Auth registration, `platformRole` mass-assignment protection, immediate session revocation, TOTP MFA enable/verify, user-scoped addresses, and tokenless dev-sink password reset).
+- **2026-12-25 (`@marketnest/api`):** `5 test files, 13 tests passed` against local PostgreSQL (includes owner MFA enforcement, privilege escalation blocks, final owner protection, cross-shop isolation, immediate revocation, ownership transfer, and audit entries).
 - **2026-12-25 (`npm run test:e2e:fullstack`):** `4/4 passed` across `desktop-chrome` and `mobile-390`.
 - **2026-12-25 (`@marketnest/contracts` & `@marketnest/web`):** `14/14` and `3/3` unit/component tests passed.
 
@@ -107,10 +107,10 @@ Build **MarketNest**, a multi-vendor e-commerce marketplace with individual sell
 - **External Free-Tier Provisioning Gate (Phase 3):** `vercel`, `render`, and `neonctl` CLIs and authenticated accounts are not present locally, so actual account/workspace billing status (specifically confirming no credit card on Render) cannot be verified. Per zero-spend controls, external resources were not provisioned; deploy-ready manifests (`render.yaml`, `vercel.json`) remain prepared.
 
 ## 13. Git Commits & Push Status
-- **Previous commits:** `6b9fe7f` (Phase 3 full-stack proxy proof), `2adecc3`, `c8bbd70`, `75812ba`, `04dca41`, `21cb7ac`, `ebf6a3b`, `603e12f`, `4b6012e`.
-- **Current commit:** This commit (Task 4.1 Better Auth sessions, TOTP MFA, identity endpoints & integration tests).
+- **Previous commits:** `70dfadd` (Task 4.1 Identity/Auth/MFA), `6b9fe7f`, `2adecc3`, `c8bbd70`, `75812ba`, `04dca41`, `21cb7ac`, `ebf6a3b`, `603e12f`, `4b6012e`.
+- **Current commit:** This commit (Task 4.2 shop-scoped RBAC, custom roles, invitations, ownership transfer & isolation tests).
 - **Push status:** Synced to `https://github.com/ritik-raj-mehta/marketnest.git` (`main`).
-- **Uncommitted work:** None after Task 4.1 commit.
+- **Uncommitted work:** None after Task 4.2 commit.
 
 ## 14. Detailed Project Documents
 - [docs/plan.md](docs/plan.md)

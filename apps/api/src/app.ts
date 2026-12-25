@@ -19,6 +19,12 @@ import { createPgRateLimiter } from "./middleware/rateLimit.js";
 import { requestIdMiddleware } from "./middleware/requestId.js";
 import { createSecurityHeadersMiddleware } from "./middleware/securityHeaders.js";
 import { createIdentityRouter } from "./modules/identity/router.js";
+import {
+  createShopGovernanceRouter,
+  createShopMembershipsRouter,
+  createStaffInvitationsAcceptRouter,
+} from "./modules/memberships/router.js";
+import { createShopRolesRouter } from "./modules/permissions/router.js";
 
 export interface AppContext {
   config: AppConfig;
@@ -113,6 +119,10 @@ export function createApp(ctx: AppContext): Express {
   });
 
   app.use("/api/v1/identity", createIdentityRouter(ctx.db.prisma, ctx.config));
+  app.use("/api/v1/staff-invitations", createStaffInvitationsAcceptRouter(ctx.db.prisma));
+  app.use("/api/v1/shops/:shopId/roles", createShopRolesRouter(ctx.db.prisma));
+  app.use("/api/v1/shops/:shopId/staff", createShopMembershipsRouter(ctx.db.prisma));
+  app.use("/api/v1/shops/:shopId", createShopGovernanceRouter(ctx.db.prisma));
 
   // Placeholder 404 for unknown API paths
   app.use((_req, res) => {

@@ -59,3 +59,10 @@
   - `npm --workspace=@marketnest/api run build` -> passed
   - `npm run test:api` -> **4 test files, 12 tests passed** (registration, mass-assignment block, address isolation, immediate session revocation, TOTP MFA verification, tokenless dev-sink password reset).
 - **Next:** Phase 4 (Task 4.2) — Shop-scoped RBAC, default & custom roles, delegation bounds, staff invitations, final-owner guard, ownership transfer, and cross-shop isolation tests.
+
+## 2026-12-25 — Phase 4 (Task 4.2): Shop-Scoped RBAC, Custom Roles & Cross-Shop Isolation
+- **Intent:** Implement canonical 16-capability permission seeding, default & custom roles, anti-escalation delegation checks, staff invitation/acceptance flow, final-owner guard, MFA-verified ownership transfer, immediate membership revocation, and PostgreSQL audit entries.
+- **Checks / Results:**
+  - `npm --workspace=@marketnest/api run build` -> passed
+  - `npm run test:api` -> **5 test files, 13 tests passed**
+- **Next:** Phase 4 (Task 4.3) — Build Login, Register, TOTP MFA, Account (Profile/Sessions/Addresses), and Seller Team & Roles management UI in `apps/web` + Playwright E2E checks.
