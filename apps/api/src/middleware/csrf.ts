@@ -56,6 +56,25 @@ function extractRequestOrigin(req: Request): string | null {
   }
 }
 
+export function createOriginCheckMiddleware(config: AppConfig) {
+  const allowedSet = new Set(config.ALLOWED_ORIGINS);
+
+  return (req: Request, _res: Response, next: NextFunction): void => {
+    if (SAFE_METHODS.has(req.method)) {
+      return next();
+    }
+    const origin = extractRequestOrigin(req);
+    if (origin !== null) {
+      if (!allowedSet.has(origin)) {
+        return next(new AppError("ORIGIN_FORBIDDEN", "Request origin is not permitted"));
+      }
+    } else if (config.NODE_ENV === "production") {
+      return next(new AppError("ORIGIN_FORBIDDEN", "Origin header is required"));
+    }
+    next();
+  };
+}
+
 export function createCsrfMiddleware(config: AppConfig) {
   const allowedSet = new Set(config.ALLOWED_ORIGINS);
 
@@ -65,12 +84,12 @@ export function createCsrfMiddleware(config: AppConfig) {
     }
 
     // Direct Razorpay webhook route uses raw-body HMAC signature verification, not cookies/CSRF.
-    if (req.path === "/api/v1/webhooks/razorpay") {
+    if (req.originalUrl.startsWith("/api/v1/webhooks/razorpay")) {
       return next();
     }
 
     // Better Auth manages its own trustedOrigins check under /api/auth/*
-    if (req.path.startsWith("/api/auth/")) {
+    if (req.originalUrl.startsWith("/api/auth/")) {
       const origin = extractRequestOrigin(req);
       if (origin && !allowedSet.has(origin)) {
         return next(new AppError("ORIGIN_FORBIDDEN", "Request origin is not permitted"));

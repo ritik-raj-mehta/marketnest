@@ -1,24 +1,31 @@
+import { toNodeHandler } from "better-auth/node";
 import cookieParser from "cookie-parser";
 import express, { type Express } from "express";
 import type { AppConfig } from "./config/env.js";
 import type { JobRunner } from "./jobs/runner.js";
 import { createJobRunner } from "./jobs/runner.js";
+import { createAuth, type MarketNestAuth } from "./lib/auth.js";
 import type { Logger } from "./lib/logger.js";
 import type { DatabaseHandles } from "./lib/prisma.js";
+import { attachSessionMiddleware } from "./middleware/auth.js";
 import {
   createCsrfMiddleware,
+  createOriginCheckMiddleware,
   issueCsrfToken,
   setCsrfCookie,
 } from "./middleware/csrf.js";
 import { createErrorHandler } from "./middleware/errorHandler.js";
+import { createPgRateLimiter } from "./middleware/rateLimit.js";
 import { requestIdMiddleware } from "./middleware/requestId.js";
 import { createSecurityHeadersMiddleware } from "./middleware/securityHeaders.js";
+import { createIdentityRouter } from "./modules/identity/router.js";
 
 export interface AppContext {
   config: AppConfig;
   db: DatabaseHandles;
   logger: Logger;
   jobs: JobRunner;
+  auth: MarketNestAuth;
   isShuttingDown: () => boolean;
 }
 
@@ -30,6 +37,25 @@ export function createApp(ctx: AppContext): Express {
   app.use(requestIdMiddleware);
   app.use(createSecurityHeadersMiddleware(ctx.config));
   app.use(cookieParser());
+
+  // Enforce exact Origin check on mutating auth requests before Better Auth handles the raw stream
+  const authRateLimiter = createPgRateLimiter(ctx.db.prisma, {
+    namespace: "auth",
+    limit: 30,
+    windowMs: 15 * 60_000,
+  });
+  app.use("/api/auth/sign-in", authRateLimiter);
+  app.use("/api/auth/sign-up", authRateLimiter);
+  app.use("/api/auth/request-password-reset", authRateLimiter);
+  app.use("/api/auth/two-factor", authRateLimiter);
+  app.use("/api/auth", createOriginCheckMiddleware(ctx.config));
+  app.all("/api/auth/*splat", async (req, res, next) => {
+    try {
+      await toNodeHandler(ctx.auth)(req, res);
+    } catch (err) {
+      next(err);
+    }
+  });
 
   // Capture raw JSON bytes for webhook signature verification before express.json()
   app.use(
@@ -68,6 +94,7 @@ export function createApp(ctx: AppContext): Express {
 
   // Enforce exact Origin & signed CSRF token on mutating cookie-authenticated requests
   app.use(createCsrfMiddleware(ctx.config));
+  app.use(attachSessionMiddleware(ctx.auth, ctx.db.prisma));
 
   app.get("/api/v1/auth/csrf", (_req, res) => {
     const token = issueCsrfToken(ctx.config.CSRF_SECRET);
@@ -80,9 +107,12 @@ export function createApp(ctx: AppContext): Express {
       name: "MarketNest",
       demoMode: true,
       paymentsMode: ctx.config.PAYMENTS_MODE,
+      emailMode: ctx.config.EMAIL_MODE,
       notice: "Demo — no real payments",
     });
   });
+
+  app.use("/api/v1/identity", createIdentityRouter(ctx.db.prisma, ctx.config));
 
   // Placeholder 404 for unknown API paths
   app.use((_req, res) => {
@@ -105,5 +135,6 @@ export function createDefaultAppContext(
   isShuttingDown: () => boolean,
 ): AppContext {
   const jobs = createJobRunner(db.prisma, logger);
-  return { config, db, logger, jobs, isShuttingDown };
+  const auth = createAuth(config, db.prisma, logger);
+  return { config, db, logger, jobs, auth, isShuttingDown };
 }

@@ -52,3 +52,10 @@
   - `npm run test:e2e:fullstack` -> **4/4 passed** across `desktop-chrome` and `mobile-390` (`smoke.spec.ts` + `proxy-proof.spec.ts`).
   - External Vercel Hobby / Render Free / Neon Free provisioning paused cleanly under the Strict Zero-Spend Rule because no authenticated service CLIs/accounts are present locally to verify cardless/free-tier billing status.
 - **Next:** Phase 4 — Identity, Better Auth database-backed sessions, TOTP MFA (`twoFactor`), shop-scoped RBAC, delegation guards, and isolation tests.
+
+## 2026-12-25 — Phase 4 (Task 4.1): Identity, Better Auth Sessions & TOTP MFA
+- **Intent:** Integrate Better Auth + Prisma adapter (`cookieCache: false`, `input: false` on `platformRole`), `twoFactor` TOTP MFA plugin, `auth` & `audit` services, identity/sessions/addresses API routes, and PostgreSQL integration tests.
+- **Checks / Results:**
+  - `npm --workspace=@marketnest/api run build` -> passed
+  - `npm run test:api` -> **4 test files, 12 tests passed** (registration, mass-assignment block, address isolation, immediate session revocation, TOTP MFA verification, tokenless dev-sink password reset).
+- **Next:** Phase 4 (Task 4.2) — Shop-scoped RBAC, default & custom roles, delegation bounds, staff invitations, final-owner guard, ownership transfer, and cross-shop isolation tests.
