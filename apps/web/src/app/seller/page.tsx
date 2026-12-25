@@ -159,13 +159,19 @@ export default function SellerStudioPage() {
               href="/seller/catalog"
               className="inline-flex min-h-11 items-center rounded-lg bg-[#163A32] px-4 text-sm font-medium text-white hover:bg-[#0F2A24]"
             >
-              Manage Catalogue &amp; Stock
+              Catalogue &amp; Stock
+            </Link>
+            <Link
+              href="/seller/orders"
+              className="inline-flex min-h-11 items-center rounded-lg border border-[#D4CBB9] bg-white px-4 text-sm font-medium text-[#1B2420] hover:bg-[#F2ECE1]"
+            >
+              Orders &amp; Returns
             </Link>
             <Link
               href="/seller/team"
               className="inline-flex min-h-11 items-center rounded-lg border border-[#D4CBB9] bg-white px-4 text-sm font-medium text-[#1B2420] hover:bg-[#F2ECE1]"
             >
-              Manage Staff &amp; Roles
+              Staff &amp; Roles
             </Link>
           </div>
         ) : null}

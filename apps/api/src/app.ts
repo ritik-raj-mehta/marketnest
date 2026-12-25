@@ -31,6 +31,10 @@ import {
 } from "./modules/checkout/service.js";
 import { createIdentityRouter } from "./modules/identity/router.js";
 import { createShopInventoryRouter } from "./modules/inventory/router.js";
+import {
+  createCustomerOrderActionsRouter,
+  createShopOrdersRouter,
+} from "./modules/orders/router.js";
 import { createPaymentProvider, type PaymentProvider } from "./modules/payments/provider.js";
 import {
   createAdminRefundsRouter,
@@ -44,6 +48,11 @@ import {
   createStaffInvitationsAcceptRouter,
 } from "./modules/memberships/router.js";
 import { createShopRolesRouter } from "./modules/permissions/router.js";
+import {
+  createCustomerReturnsRouter,
+  createShopReturnsRouter,
+} from "./modules/returns/router.js";
+import { createShopSettlementsRouter } from "./modules/settlements/router.js";
 import {
   createAdminApplicationsRouter,
   createSellerApplicationsRouter,
@@ -179,6 +188,8 @@ export function createApp(ctx: AppContext): Express {
   app.use("/api/v1/checkout", createCheckoutRouter(ctx.db.prisma, ctx.config));
   app.use("/api/v1/payments", createPaymentsRouter(ctx.db.prisma, ctx.config, ctx.paymentProvider));
   app.use("/api/v1/orders", createCustomerOrdersRouter(ctx.db.prisma));
+  app.use("/api/v1/orders", createCustomerOrderActionsRouter(ctx.db.prisma, ctx.paymentProvider));
+  app.use("/api/v1/returns", createCustomerReturnsRouter(ctx.db.prisma));
   app.use("/api/v1/seller-applications", createSellerApplicationsRouter(ctx.db.prisma));
   app.use("/api/v1/admin/seller-applications", createAdminApplicationsRouter(ctx.db.prisma));
   app.use("/api/v1/admin/refunds", createAdminRefundsRouter(ctx.db.prisma, ctx.paymentProvider));
@@ -188,7 +199,10 @@ export function createApp(ctx: AppContext): Express {
   app.use("/api/v1/shops/:shopId/subscription", createShopSubscriptionsRouter(ctx.db.prisma, ctx.config));
   app.use("/api/v1/shops/:shopId/products", createSellerCatalogRouter(ctx.db.prisma, ctx.storage));
   app.use("/api/v1/shops/:shopId/inventory", createShopInventoryRouter(ctx.db.prisma));
+  app.use("/api/v1/shops/:shopId/orders", createShopOrdersRouter(ctx.db.prisma, ctx.paymentProvider));
   app.use("/api/v1/shops/:shopId/orders", createShopRefundsRouter(ctx.db.prisma, ctx.paymentProvider));
+  app.use("/api/v1/shops/:shopId/returns", createShopReturnsRouter(ctx.db.prisma, ctx.paymentProvider));
+  app.use("/api/v1/shops/:shopId/reports", createShopSettlementsRouter(ctx.db.prisma));
   app.use("/api/v1/shops/:shopId", createShopSettingsRouter(ctx.db.prisma));
   app.use("/api/v1/shops/:shopId", createShopGovernanceRouter(ctx.db.prisma));
 

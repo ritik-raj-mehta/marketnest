@@ -96,3 +96,9 @@
 - **Checks / Results:**
   - `npm --workspace=@marketnest/api run build && npm run test:api` -> **9 test files, 18 tests passed**.
 - **Next:** Phase 9 — Seller Fulfilment Queue, Simulated Shipment Tracking, Cancellations, Return Requests, Restock Ledger & Verified Reviews.
+
+## 2026-12-25 — Phases 9 & 10: Fulfilment, Shipments, Returns, Multi-Shop Split & Settlements
+- **Intent:** Implement seller order queue, fulfilment state machine validation, simulated shipment tracking, customer cancellations, return requests/approvals with stock restoration & refunds, verified-purchase reviews, multi-shop `ParentOrder`/`SellerOrder` split allocations, simulated settlements with formula-safe CSV export, and Seller Orders UI.
+- **Checks / Results:**
+  - `npm run typecheck && npm run build && npm run test:unit && npm run test:api && npm run test:e2e:fullstack` -> **14/14 contracts, 3/3 web unit, 19/19 API PostgreSQL tests, and 6/6 E2E tests passed**.
+- **Next:** Phases 11 & 12 — Tiered Platform Administration, Moderation, Disputes, Notifications & Background Jobs.

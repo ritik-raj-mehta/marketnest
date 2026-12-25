@@ -4,7 +4,8 @@ import { formatInrMinor } from "@marketnest/contracts";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { Badge, Card } from "@/components/ui";
+import { useState } from "react";
+import { Badge, Button, Card } from "@/components/ui";
 import { useIdentity } from "@/features/auth/use-session";
 import { apiRequest } from "@/lib/api-client";
 
@@ -29,6 +30,7 @@ interface OrderDetailResponse {
       shipment: { carrier: string; trackingCode: string; status: string } | null;
       lines: Array<{
         id: string;
+        productId: string;
         productTitleSnapshot: string;
         variantTitleSnapshot: string;
         quantity: number;
@@ -42,6 +44,8 @@ interface OrderDetailResponse {
 export default function OrderDetailPage() {
   const params = useParams<{ id: string }>();
   const { identity } = useIdentity();
+  const [feedback, setFeedback] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const detailQuery = useQuery({
     queryKey: ["orders", params.id],
@@ -73,6 +77,60 @@ export default function OrderDetailPage() {
     );
   }
 
+  async function handleCancelSellerOrder(sellerOrderId: string) {
+    setFeedback(null);
+    setErrorMsg(null);
+    try {
+      await apiRequest(`/api/v1/orders/${order!.id}/seller-orders/${sellerOrderId}/cancel`, {
+        method: "POST",
+        body: JSON.stringify({ reason: "Customer requested cancellation via order view" }),
+      });
+      setFeedback("Seller order canceled and eligible sandbox refund queued.");
+      await detailQuery.refetch();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Could not cancel order");
+    }
+  }
+
+  async function handleRequestReturn(sellerOrderId: string, orderLineId: string) {
+    setFeedback(null);
+    setErrorMsg(null);
+    try {
+      await apiRequest("/api/v1/returns", {
+        method: "POST",
+        body: JSON.stringify({
+          sellerOrderId,
+          orderLineId,
+          quantity: 1,
+          reason: "Requested return via customer order page",
+        }),
+      });
+      setFeedback("Return request submitted to the storefront.");
+      await detailQuery.refetch();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Could not request return");
+    }
+  }
+
+  async function handleQuickReview(sellerOrderId: string, productId: string) {
+    setFeedback(null);
+    setErrorMsg(null);
+    try {
+      await apiRequest(`/api/v1/orders/seller-orders/${sellerOrderId}/reviews`, {
+        method: "POST",
+        body: JSON.stringify({
+          productId,
+          rating: 5,
+          title: "Verified buyer feedback",
+          body: "Received as described in the MarketNest craft demonstration.",
+        }),
+      });
+      setFeedback("Verified purchase review published.");
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Could not submit review");
+    }
+  }
+
   return (
     <div className="mx-auto max-w-5xl space-y-6 px-4 py-10 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -89,6 +147,17 @@ export default function OrderDetailPage() {
           <Badge tone="accent">Demo — no real payments</Badge>
         </div>
       </div>
+
+      {feedback ? (
+        <div role="status" className="rounded-lg border border-[#BBE0CA] bg-[#E4F4EB] p-3 text-sm text-[#165937]">
+          {feedback}
+        </div>
+      ) : null}
+      {errorMsg ? (
+        <div role="alert" className="rounded-lg border border-[#F2C0C0] bg-[#FCEAEA] p-3 text-sm text-[#911E1E]">
+          {errorMsg}
+        </div>
+      ) : null}
 
       <Card className="grid gap-3 p-5 text-sm sm:grid-cols-4">
         <div>
@@ -126,14 +195,42 @@ export default function OrderDetailPage() {
 
           <div className="space-y-2 border-t border-[#E3DACB] pt-3 text-sm">
             {so.lines.map((line) => (
-              <div key={line.id} className="flex justify-between">
+              <div key={line.id} className="flex flex-wrap items-center justify-between gap-2">
                 <span>
                   {line.productTitleSnapshot} ({line.variantTitleSnapshot}) × {line.quantity}
                 </span>
-                <span className="font-medium">{formatInrMinor(line.netTotalMinor)}</span>
+                <div className="flex items-center gap-2">
+                  <span className="font-medium">{formatInrMinor(line.netTotalMinor)}</span>
+                  {so.fulfilmentStatus === "DELIVERED" ? (
+                    <>
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => handleRequestReturn(so.id, line.id)}
+                      >
+                        Request Return
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => handleQuickReview(so.id, line.productId)}
+                      >
+                        Leave Review
+                      </Button>
+                    </>
+                  ) : null}
+                </div>
               </div>
             ))}
           </div>
+
+          {so.fulfilmentStatus === "PENDING_FULFILMENT" || so.fulfilmentStatus === "PACKED" ? (
+            <div>
+              <Button size="sm" variant="danger" onClick={() => handleCancelSellerOrder(so.id)}>
+                Cancel Seller Order
+              </Button>
+            </div>
+          ) : null}
 
           {so.shipment ? (
             <div className="rounded-lg border border-[#E3DACB] bg-[#FAF7F2] p-3 text-xs text-[#526059]">
