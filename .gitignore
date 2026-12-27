@@ -45,3 +45,4 @@ npm-debug.log*
 Thumbs.db
 *.pid
 *.seed
+apps/web/AGENTS.md

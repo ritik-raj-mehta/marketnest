@@ -5,6 +5,7 @@ import net from "node:net";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import dotenv from "dotenv";
+import { stopEmbeddedPgSafe } from "./pg-stop-safe.mjs";
 import { parseConfig } from "../apps/api/dist/config/env.js";
 import { createAuth } from "../apps/api/dist/lib/auth.js";
 import { createLogger } from "../apps/api/dist/lib/logger.js";
@@ -134,9 +135,10 @@ async function main() {
     }
   } finally {
     if (pg) {
-      await pg.stop();
+      await stopEmbeddedPgSafe(pg);
     }
   }
+  process.exit(0);
 }
 
 main().catch((err) => {

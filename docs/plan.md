@@ -6,10 +6,10 @@ This plan tracks Phases 0–15. Each phase is broken into focused, reviewable ta
 - [x] Inspect OS, Node, Git, PostgreSQL, and CLI tooling
 - [x] Initialize `E:\projects dev\marketnest`, `.gitignore`, `.env.example`, and Git branch `main`
 - [x] Write `CONTEXT.md`, `AGENTS.md`, `README.md`, `docs/plan.md`, `docs/progress.md`, `docs/cost-controls.md`, `docs/environment-variables.md`
-- [ ] Connect GitHub private remote `marketnest` (currently blocked pending remote creation; local commits preserved)
+- [x] Connect GitHub private remote `marketnest` (`https://github.com/ritik-raj-mehta/marketnest.git`)
 
 ## Phase 1 — Architecture & Security Design
-- Create `docs/domain-model.md` (all 29 core entities, money minor-unit rules, snapshots, constraints)
+- Create `docs/domain-model.md` (all 31 named entities / 42 Prisma models, money minor-unit rules, snapshots, constraints)
 - Create `docs/permissions.md` (platform roles vs shop-scoped roles, explicit capabilities, delegation rules, escalation guards)
 - Create `docs/architecture.md` (modular Express monolith, 16 modules, Next.js BFF proxy, PostgreSQL full-text search, PostgreSQL job queue)
 - Create `docs/threat-model.md` and `docs/security.md` (CSRF, origin allowlists, session hardening, MFA, rate limits, headers, logging redaction)
@@ -90,7 +90,7 @@ This plan tracks Phases 0–15. Each phase is broken into focused, reviewable ta
 ## Phase 14 — Final Security, Backup & Deployment Review
 - Full security regression suite (IDOR, CSRF, webhook tampering, XSS, CSV formula injection, oversized uploads, public cache leakage)
 - Dependency audit, secret scan & client bundle scan
-- `pg_dump` backup & restore drill into a separate test database (`docs/backup-and-restore.md`)
+- Automated `npm run backup:drill` + native `pg_dump` backup & restore procedures into a separate test database (`docs/backup-and-restore.md`)
 - Finalize `docs/known-limitations.md`, `docs/commercial-launch-checklist.md`, and `docs/testing.md`
 
 ## Phase 15 — Portfolio Handover

@@ -4,6 +4,7 @@ import fs from "node:fs";
 import net from "node:net";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { stopEmbeddedPgSafe } from "./pg-stop-safe.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
@@ -92,12 +93,12 @@ async function main() {
         cwd: rootDir,
         env: childEnv,
         stdio: "inherit",
-        shell: process.platform === "win32",
+        shell: cmd.toLowerCase() !== "cmd" && process.platform === "win32",
       });
       child.on("exit", (code) => resolve(code ?? 1));
     });
   } finally {
-    await pg.stop();
+    await stopEmbeddedPgSafe(pg);
   }
 
   process.exit(exitCode);

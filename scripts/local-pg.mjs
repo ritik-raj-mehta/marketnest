@@ -2,6 +2,7 @@ import EmbeddedPostgres from "embedded-postgres";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { stopEmbeddedPgSafe } from "./pg-stop-safe.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
@@ -49,7 +50,7 @@ async function main() {
 
   const shutdown = async () => {
     console.log("Stopping local PostgreSQL...");
-    await pg.stop();
+    await stopEmbeddedPgSafe(pg);
     process.exit(0);
   };
 

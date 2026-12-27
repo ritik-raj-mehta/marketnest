@@ -188,7 +188,7 @@ All seeded accounts share the local synthetic password **`MarketNestDemo!2026`**
 ### 3.5 Platform Support Specialist Role (`support@marketnest.demo`)
 1. Sign in as `support@marketnest.demo`, enable **TOTP MFA** on `/account`, and visit **Platform Admin** (`/admin`).
 2. **Support & Disputes Desk:** Locate the seeded dispute *"Sample Demo Dispute: Corner dent on gift box"*, click **Investigate** or **Resolve**. Resolving updates the case, records an audit entry, and creates an in-app notification for `buyer@marketnest.demo` (verify by logging in as `buyer@marketnest.demo` and opening `/notifications`).
-3. **Payment & Dead-Letter Job Diagnostics:** Inspect redacted recent `PaymentAttempt` records and PostgreSQL `jobs`. If any job sits in `DEAD_LETTER` or `FAILED_RETRY`, click **Requeue** to reset retries and immediately process a batch.
+3. **Payment, Webhook & Dead-Letter Job Diagnostics:** Inspect redacted recent `PaymentAttempt` records (clicking **Reconcile** on `PENDING_PROVIDER` attempts), recent **Webhook & Provider Events**, and PostgreSQL `jobs` (clicking **Requeue** for `DEAD_LETTER` or `FAILED_RETRY` jobs).
 4. **Least-Privilege Verification:** Storefront suspension, listing moderation, and plan pricing modifications remain restricted (`403`) for `SUPPORT`.
 
 ---
@@ -196,9 +196,9 @@ All seeded accounts share the local synthetic password **`MarketNestDemo!2026`**
 ### 3.6 Platform Super Administrator Role (`admin@marketnest.demo`)
 1. Sign in as `admin@marketnest.demo`, enable **TOTP MFA** on `/account`, and open **Platform Admin** (`/admin`).
 2. You see every tiered governance section in one console:
-   - **Platform Reports (`SUPER_ADMIN` only):** Demo GMV, Paid Orders count, Active Shops, Live Listings, Open Disputes, and Simulated Commission telemetry.
+   - **Platform Reports (`SUPER_ADMIN` only):** Demo GMV, Paid Orders count, Active Shops, Live Listings, Open Disputes, Simulated Commission telemetry, and formula-safe **Export CSV** (`/api/v1/admin/reports.csv`).
    - **Seller Subscription Plans (`SUPER_ADMIN` only):** View configured plans and create or update plan tiers (`code`, INR monthly price, commission bps, product/seat limits) via the inline **Save Plan** form.
-   - All **Moderation**, **Support Disputes**, **Diagnostics**, and complete **Platform Audit Trail** tables.
+   - All **Moderation**, **Support Disputes**, **Diagnostics**, and filterable **Platform Audit Trail** (`Filter audit action`) tables.
 
 ### 3.7 Machine-Readable API Contract
 - Visit `/api/v1/public/openapi.json` (served by Express and proxied cleanly at `http://localhost:3005/api/v1/public/openapi.json`) for the OpenAPI 3.1 contract specification.

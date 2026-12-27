@@ -4,6 +4,7 @@ import fs from "node:fs";
 import net from "node:net";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { stopEmbeddedPgSafe } from "./pg-stop-safe.mjs";
 import { parseConfig } from "../apps/api/dist/config/env.js";
 import { createAuth } from "../apps/api/dist/lib/auth.js";
 import { createLogger } from "../apps/api/dist/lib/logger.js";
@@ -177,8 +178,10 @@ async function main() {
   } finally {
     await stopChild(webProc);
     await stopChild(apiProc);
-    await pg.stop();
+    await stopEmbeddedPgSafe(pg);
   }
+
+  process.exit(0);
 }
 
 main().catch((err) => {

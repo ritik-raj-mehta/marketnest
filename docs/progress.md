@@ -148,3 +148,16 @@
   - `npm run perf:check` -> **FTS `EXPLAIN ANALYZE` 0.240ms, latency `p50` 7.88–58.99ms (`0` failures)**
   - `npm run backup:drill` -> **42/42 tables, 2203 rows restored with `0` mismatches**
 - **Next:** Optional owner-verified zero-card free-tier deployment (`docs/cost-controls.md`, `docs/deployment.md`).
+
+## 2026-12-27 — Final Security Hardening, UI Polish & Zero-Skip Verification
+- **Intent:** Close remaining security and UI polish details across all roles and tests: enforce webhook `415` `application/json` validation and durable PostgreSQL rate limiting on `/api/v1/webhooks/razorpay`, `/api/v1/checkout/attempts`, `/api/v1/shops/:shopId/products/media/upload`, and `/api/v1/public/products`; strip JPEG EXIF/COM and WebP EXIF/XMP metadata alongside PNG chunks in `storage.ts`; add Better Auth `emailVerification` dev-sink/blocked handler + `/account` UI trigger; add `<script type="application/ld+json">` `Store` structured data to `/stores/[slug]`; expose custom role refund cap and MFA-gated storefront ownership transfer UI on `/seller/team`; render Webhook & Provider Events, manual `Reconcile` button, audit action filtering, and formula-safe `/api/v1/admin/reports.csv` export in `/admin`; fix `embedded-postgres` bounded Windows shutdown via `scripts/pg-stop-safe.mjs`; eliminate skipped Playwright project runs; and ignore auto-generated `apps/web/AGENTS.md`.
+- **Checks / Results (Verified after edits):**
+  - `npm run typecheck && npm run build` -> **0 errors (18 App Router routes, Express API, contracts)**
+  - `npm run test:unit` -> **15/15 contracts (`openapi.test.ts` incl.) + 3/3 web passed**
+  - `npm run test:api` -> **12 test files, 21/21 PostgreSQL integration & security tests passed (incl. webhook `415`, JPEG EXIF stripping + upload, public search rate-limit headers, redacted email verification sink, and admin CSV RBAC)**
+  - `npm run test:e2e:fullstack` -> **19 passed, 0 skipped across `desktop-chrome` & `mobile-390` (`25.5s`)**
+  - `npm run audit:bundles` -> **30 JS chunks (892.5 KiB raw), 1 CSS chunk (20.9 KiB raw), 0 leaked secret patterns**
+  - `npm run perf:check` -> **FTS `EXPLAIN ANALYZE` execution 2.181ms, Variant 0.416ms, latency `p50` 9.27–64.91ms (`0` failures)**
+  - `npm run backup:drill` -> **649.3 KiB across 42 tables, 2475 rows restored into isolated `marketnest_restore_verify` (`0` mismatches)**
+  - `npm run seed:demo` -> **Seeded cleanly (exit 0)**
+- **Next:** Owner-verified zero-card free-tier external hosting (Vercel Hobby, Render Free, Neon Free) when account credentials/CLIs are authenticated (`docs/cost-controls.md`, `docs/deployment.md`).

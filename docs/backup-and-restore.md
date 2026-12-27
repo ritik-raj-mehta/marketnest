@@ -1,6 +1,6 @@
 # MarketNest Backup & Restore Procedures (`docs/backup-and-restore.md`)
 
-**Last Drill Verified:** 2026-12-25
+**Last Drill Verified:** 2026-12-27
 
 ## 1. Free-Tier Backup Reality & Policy
 - **Do not assume Point-in-Time Recovery (PITR) or automatic backups** on Neon Free or local development instances unless explicitly enabled and verified on the active tier.
@@ -20,7 +20,7 @@ What the verified drill performs:
 3. Provisions a separate isolated verification database (`marketnest_restore_verify`).
 4. Runs `npx --workspace=@marketnest/api prisma migrate deploy` against `marketnest_restore_verify` so schema constraints, indexes, and full-text triggers are recreated identically.
 5. Restores all exported rows inside a single PostgreSQL transaction (restoring hierarchical `categories` parent rows before child rows).
-6. Verifies **100% row-count parity across every table** (latest run: `318.8 KiB` exported across `42` tables, **`1269` rows restored with `0` mismatches**), then drops `marketnest_restore_verify`.
+6. Verifies **100% row-count parity across every table** (latest run: `649.3 KiB` exported across `42` tables, **`2475` rows restored with `0` mismatches**), then drops `marketnest_restore_verify`.
 
 ## 3. Native `pg_dump` / `pg_restore` Procedure (PostgreSQL Client Tools / Neon Direct URL)
 When PostgreSQL 17 client binaries (`pg_dump`, `pg_restore`, `psql`) are installed locally or in a recovery environment (use `DIRECT_DATABASE_URL`, never pooled URLs, with `sslmode=require` on Neon):

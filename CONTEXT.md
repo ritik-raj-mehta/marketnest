@@ -102,15 +102,15 @@ Build **MarketNest**, a multi-vendor e-commerce marketplace with individual sell
 - Hosted Vercel / Render / Neon deployments not yet provisioned (Phase 3 verification).
 
 ## 11. Last Tests Executed & Actual Results
-- **2026-12-27 (`npm run typecheck && npm run build && npm run test:unit && npm run test:api && npm run test:e2e:fullstack && npm run audit:bundles && npm run perf:check && npm run backup:drill`):**
-  - `typecheck` & `build`: `0` errors (`@marketnest/contracts`, `@marketnest/api`, `@marketnest/web` 18 App Router routes incl. `/auth/forgot-password` & `/auth/reset-password`)
-  - `test:unit`: `15/15` contracts (`5` files incl. `openapi.test.ts`) + `3/3` web component/proxy tests (`2` files) passed
-  - `test:api`: `12` test files, `21/21` PostgreSQL integration & security regression tests passed
-  - `test:e2e:fullstack`: `19` passed, `1` mobile-duplicate skipped (`full-marketplace-workflows.spec.ts`, `responsive-a11y.spec.ts`, `auth-flow.spec.ts`, `proxy-proof.spec.ts`, `smoke.spec.ts`)
-  - `audit:bundles`: `30` JS chunks (`887.2 KiB` raw), `1` CSS chunk (`21.0 KiB` raw), `0` leaked secret patterns
-  - `perf:check`: FTS `EXPLAIN ANALYZE` execution `0.240 ms`; `n=40, c=5` latency `p50` `7.88–58.99 ms` (`0` failures)
-  - `backup:drill`: `572.4 KiB` snapshot across `42` tables restored into isolated `marketnest_restore_verify` (`2203` rows matched, `0` mismatches)
-  - `seed:demo`: Seeded `jaipur-brass-atelier`, `kochi-handloom-house`, `5` craft products (`7` variants), `1` pending application, delivered demo order `MN-DEMO-1001`, and `8` role accounts in local `marketnest_dev`
+- **2026-12-27 (Verified across clean runs after final edits):**
+  - `npm run typecheck && npm run build`: `0` errors (`@marketnest/contracts`, `@marketnest/api`, `@marketnest/web` 18 App Router routes incl. `/auth/forgot-password` & `/auth/reset-password`)
+  - `npm run test:unit`: `15/15` contracts (`5` files incl. `openapi.test.ts`) + `3/3` web component/proxy tests (`2` files) passed
+  - `npm run test:api`: `12` test files, `21/21` PostgreSQL integration & security regression tests passed (including webhook `415` content-type validation, JPEG/PNG metadata stripping + local upload, search rate-limit headers, redacted email verification sink, and admin CSV RBAC)
+  - `npm run test:e2e:fullstack`: `19` passed, **`0` skipped** (`25.5s` across `desktop-chrome` & `mobile-390`)
+  - `npm run audit:bundles`: `30` JS chunks (`892.5 KiB` raw), `1` CSS chunk (`20.9 KiB` raw), `0` leaked secret patterns
+  - `npm run perf:check`: FTS `EXPLAIN ANALYZE` execution `2.181 ms`, Variant `0.416 ms`; `n=40, c=5` latency `p50` `9.27–64.91 ms` (`0` failures)
+  - `npm run backup:drill`: `649.3 KiB` snapshot across `42` tables restored into isolated `marketnest_restore_verify` (`2475` rows matched, `0` mismatches)
+  - `npm run seed:demo`: Seeded `jaipur-brass-atelier`, `kochi-handloom-house`, `5` craft products (`7` variants), `1` pending application, delivered demo order `MN-DEMO-1001`, and `8` role accounts in local `marketnest_dev` (clean exit `0`)
 
 ## 12. Known Failures & Blockers
 - **External Free-Tier Provisioning Gate (Phase 3):** `vercel`, `render`, and `neonctl` CLIs and authenticated accounts are not present locally, so actual account/workspace billing status (specifically confirming no credit card on Render) cannot be verified. Per zero-spend controls, external resources were not provisioned; deploy-ready manifests (`render.yaml`, `vercel.json`) remain prepared.
@@ -118,8 +118,8 @@ Build **MarketNest**, a multi-vendor e-commerce marketplace with individual sell
 - **Hosted Object Storage (`STORAGE_MODE=seed_only`):** Deployed ephemeral instances disable user uploads cleanly and render committed seed PNGs cleanly (`local_dev` uploads supported on localhost).
 
 ## 13. Git Commits & Push Status
-- **Previous commits:** `72a6c50` (native tsc + node watch dev runner), `fece0dc` (Phase 15 initial handover), `4199815`, `0490a47`, `191da84`, `a5ebf6e`, `24856c0`, `8b4242b`, `8187460`, `82904af`, `efe9101`, `f94d98e`, `70dfadd`, `6b9fe7f`, `2adecc3`, `c8bbd70`, `75812ba`, `04dca41`, `21cb7ac`, `ebf6a3b`, `603e12f`, `4b6012e`.
-- **Current commit:** This commit (final prompt-gap completion: OpenAPI 3.1 contract/endpoint, recovery UI, wishlist & disputes UI, custom review form, checkout Razorpay Test modal + `402` handling, seller permission-aware nav/branding/bulk actions/refunds, admin plan CRUD, and complete end-to-end Playwright workflow test).
+- **Previous commits:** `c3b581c` (OpenAPI 3.1 contract, recovery UI, wishlist, bulk/branding/plan controls, full E2E), `72a6c50`, `fece0dc`, `4199815`, `0490a47`, `191da84`, `a5ebf6e`, `24856c0`, `8b4242b`, `8187460`, `82904af`, `efe9101`, `f94d98e`, `70dfadd`, `6b9fe7f`, `2adecc3`, `c8bbd70`, `75812ba`, `04dca41`, `21cb7ac`, `ebf6a3b`, `603e12f`, `4b6012e`.
+- **Current commit:** This commit (webhook `415` & durable rate limits across checkout/upload/search/webhooks, JPEG/WebP metadata stripping, Better Auth verification mail sink, `/stores/[slug]` Store JSON-LD, `/seller/team` ownership transfer UI + refund cap field, `/admin` provider webhook events + manual Reconcile + audit filtering + formula-safe `reports.csv`, bounded Windows PG shutdown helper, and zero-skip E2E suite).
 - **Push status:** Ready to push to `https://github.com/ritik-raj-mehta/marketnest.git` (`main`).
 - **Uncommitted work:** None after this commit.
 
