@@ -24,6 +24,7 @@ export default defineConfig({
     },
     {
       name: "mobile-390",
+      testIgnore: /full-marketplace-workflows\.spec\.ts/,
       use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 } },
     },
   ],

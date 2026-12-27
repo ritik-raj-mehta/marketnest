@@ -13,6 +13,7 @@ interface StorefrontResponse {
     slug: string;
     name: string;
     description: string | null;
+    logoUrl: string | null;
     bannerUrl: string | null;
   };
   products: Array<{
@@ -52,9 +53,22 @@ export default async function StorefrontPage({
   }
 
   const { store, products } = data;
+  const appOrigin = (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(/\/$/, "");
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Store",
+    name: store.name,
+    description: store.description || `Browse products from ${store.name} on MarketNest.`,
+    image: store.bannerUrl || store.logoUrl || "/seed-media/store-banner-craft.png",
+    url: `${appOrigin}/stores/${store.slug}`,
+  };
 
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <Card className="overflow-hidden">
         <img
           src={store.bannerUrl || "/seed-media/store-banner-craft.png"}

@@ -200,6 +200,30 @@ export default function AccountPage() {
     await addressesQuery.refetch();
   }
 
+  async function handleSendVerificationEmail() {
+    if (!identity) return;
+    setErrorMessage(null);
+    setStatusMessage(null);
+    const res = await fetch("/api/auth/send-verification-email", {
+      method: "POST",
+      credentials: "include",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        email: identity.user.email,
+        callbackURL: `${window.location.origin}/account`,
+      }),
+    });
+    if (!res.ok) {
+      setErrorMessage("Could not queue verification email request.");
+      return;
+    }
+    setStatusMessage(
+      identity.capabilities.emailDeliveryMode === "dev_sink"
+        ? "Email verification recorded safely in local dev mail sink (tokens redacted). Hosted delivery requires a verified email provider."
+        : "Email verification delivery is currently blocked (no verified zero-cost hosted email provider connected).",
+    );
+  }
+
   async function handleRevokeSession(id: string) {
     setErrorMessage(null);
     await apiRequest(`/api/v1/identity/sessions/${id}`, { method: "DELETE" });
@@ -238,12 +262,27 @@ export default function AccountPage() {
           <p className="text-sm text-[#526059]">{identity.user.email}</p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Badge tone={identity.user.emailVerified ? "success" : "warning"}>
+            {identity.user.emailVerified ? "Email Verified" : "Email Unverified"}
+          </Badge>
           <Badge tone={identity.user.twoFactorEnabled ? "success" : "warning"}>
             {identity.user.twoFactorEnabled ? "TOTP MFA Active" : "MFA Not Enabled"}
           </Badge>
           <Badge tone="neutral">Role: {identity.user.platformRole}</Badge>
         </div>
       </div>
+
+      {!identity.user.emailVerified ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#E3DACB] bg-[#FAF7F2] px-4 py-3 text-sm text-[#47544D]">
+          <span>
+            Email verification is logged safely via{" "}
+            <code>{identity.capabilities.emailDeliveryMode}</code> (no external email provider billed).
+          </span>
+          <Button size="sm" variant="secondary" onClick={handleSendVerificationEmail}>
+            Request verification email
+          </Button>
+        </div>
+      ) : null}
 
       {statusMessage ? (
         <div

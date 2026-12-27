@@ -42,7 +42,7 @@ async function enableTotpOnAccountPage(page: Page, password: string) {
   await page.goto("/account");
   await page.getByLabel("Confirm current password").fill(password);
   await page.getByRole("button", { name: /Generate TOTP Setup/i }).click();
-  const uriLocator = page.locator("code").first();
+  const uriLocator = page.locator("code", { hasText: /^otpauth:/ }).first();
   await expect(uriLocator).toBeVisible();
   const totpUri = (await uriLocator.textContent())!.trim();
   const code = generateTotpFromUri(totpUri);
@@ -56,11 +56,7 @@ test.describe("Full End-to-End Multi-Role Marketplace Browser Workflows", () => 
 
   test("executes seller onboarding, admin approval, subscription billing, product & bulk actions, staff roles, checkout failure/success, fulfilment, returns, reviews, disputes, notifications & degraded API checks", async ({
     browser,
-  }, testInfo) => {
-    test.skip(
-      testInfo.project.name !== "desktop-chrome",
-      "Stateful multi-context lifecycle runs once on desktop-chrome; responsive/auth suites cover mobile-390.",
-    );
+  }) => {
     test.setTimeout(120_000);
 
     const runId = `${Date.now()}${Math.floor(Math.random() * 1000)}`;
@@ -205,6 +201,13 @@ test.describe("Full End-to-End Multi-Role Marketplace Browser Workflows", () => 
       await expect(staffPage.getByRole("link", { name: /Staff & Roles/i })).toHaveCount(0);
 
       await ownerPage.reload();
+      await expect(ownerPage.getByRole("heading", { name: /Transfer Storefront Ownership/i })).toBeVisible();
+      await ownerPage.getByLabel("Role slug key").fill(`refund-lead-${runId}`);
+      await ownerPage.getByLabel("Role display name").fill("Refund Lead");
+      await ownerPage.getByLabel(/Max refund approval cap/i).fill("1500");
+      await ownerPage.getByRole("button", { name: /Save custom role/i }).click();
+      await expect(ownerPage.getByText(/Custom role created\./i)).toBeVisible();
+
       const changeSelect = ownerPage.getByLabel(`Change role for ${staffEmail}`);
       const fulVal = await changeSelect.locator("option", { hasText: /Fulfilment Staff/i }).getAttribute("value");
       await changeSelect.selectOption(fulVal!);
@@ -229,6 +232,8 @@ test.describe("Full End-to-End Multi-Role Marketplace Browser Workflows", () => 
 
       await buyerPage.goto(`/stores/${shopSlug}`);
       await expect(buyerPage.getByRole("heading", { name: updatedShopName })).toBeVisible();
+      const storeLdJson = await buyerPage.locator('script[type="application/ld+json"]').first().textContent();
+      expect(storeLdJson).toContain('"@type":"Store"');
 
       await buyerPage.goto(`/marketplace?q=${encodeURIComponent(prodTitle)}`);
       await buyerPage.getByRole("link", { name: prodTitle }).first().click();
@@ -298,6 +303,9 @@ test.describe("Full End-to-End Multi-Role Marketplace Browser Workflows", () => 
       await expect(ownerPage.getByText(/Return request approved\./i)).toBeVisible();
 
       await adminPage.reload();
+      await expect(adminPage.getByRole("link", { name: /Export CSV/i })).toBeVisible();
+      await expect(adminPage.getByRole("heading", { name: /Webhook & Provider Events/i })).toBeVisible();
+      await adminPage.getByLabel("Filter audit action").fill("admin.shop");
       const disputeRow = adminPage
         .locator("div.rounded-lg")
         .filter({ hasText: `E2E Packaging Follow-up ${runId}` })

@@ -41,9 +41,9 @@ export default function ForgotPasswordPage() {
         <Badge tone="accent">Account Recovery (Demo Sink)</Badge>
         <h1 className="text-2xl font-semibold text-[#163A32]">Reset your password</h1>
         <p className="text-sm text-[#526059]">
-          In hosted free-tier mode without verified external email (`EMAIL_MODE=blocked`), outbound
-          recovery email delivery is disabled. Locally (`dev_sink`), redacted tokens write only to
-          `.local-mail/`.
+          In hosted free-tier mode without verified external email (<code>EMAIL_MODE=blocked</code>
+          ), outbound recovery email delivery is blocked cleanly. Locally (<code>dev_sink</code>),
+          delivery status is logged in <code>email_outbox</code> with secrets redacted.
         </p>
       </div>
 
@@ -64,11 +64,11 @@ export default function ForgotPasswordPage() {
           >
             <p className="font-medium">
               If an account matches that address, a recovery instruction was processed without
-              exposing tokens in the browser.
+              exposing secrets or recovery tokens in browser responses or logs.
             </p>
             <p className="text-xs">
-              Local VS Code developers: inspect `.local-mail/` or the `email_outbox` table to retrieve
-              the test token and open <code>/auth/reset-password?token=...</code>.
+              Verify delivery state in <code>email_outbox</code>; self-service token dispatch
+              requires a verified zero-cost domain email provider.
             </p>
           </div>
         ) : (

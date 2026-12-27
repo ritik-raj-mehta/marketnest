@@ -32,7 +32,7 @@ interface AuditEntryItem {
 }
 
 export default function SellerTeamPage() {
-  const { identity, isLoading } = useIdentity();
+  const { identity, isLoading, refetch } = useIdentity();
   const [selectedShopId, setSelectedShopId] = useState<string>("");
   const [feedback, setFeedback] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -43,7 +43,10 @@ export default function SellerTeamPage() {
 
   const [roleKey, setRoleKey] = useState("");
   const [roleName, setRoleName] = useState("");
+  const [maxRefundInr, setMaxRefundInr] = useState("0");
   const [selectedCaps, setSelectedCaps] = useState<ShopCapability[]>(["orders.read"]);
+  const [transferTargetMembershipId, setTransferTargetMembershipId] = useState("");
+  const [confirmTransfer, setConfirmTransfer] = useState(false);
 
   useEffect(() => {
     if (!selectedShopId && identity?.memberships.length) {
@@ -141,22 +144,46 @@ export default function SellerTeamPage() {
     setFeedback(null);
     setErrorMsg(null);
     try {
+      const parsedRefundInr = Math.max(0, Number(maxRefundInr) || 0);
       await apiRequest(`/api/v1/shops/${selectedShopId}/roles`, {
         method: "POST",
         body: JSON.stringify({
           key: roleKey,
           name: roleName,
           capabilities: selectedCaps,
-          maxRefundLimitMinor: 0,
+          maxRefundLimitMinor: Math.round(parsedRefundInr * 100),
         }),
       });
       setRoleKey("");
       setRoleName("");
+      setMaxRefundInr("0");
       setFeedback("Custom role created.");
       await rolesQuery.refetch();
       await auditQuery.refetch();
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Failed to create role");
+    }
+  }
+
+  async function handleTransferOwnership(e: React.FormEvent) {
+    e.preventDefault();
+    setFeedback(null);
+    setErrorMsg(null);
+    if (!transferTargetMembershipId || !confirmTransfer) {
+      setErrorMsg("Select an eligible team member and confirm ownership transfer.");
+      return;
+    }
+    try {
+      await apiRequest(`/api/v1/shops/${selectedShopId}/transfer-ownership`, {
+        method: "POST",
+        body: JSON.stringify({ targetMembershipId: transferTargetMembershipId }),
+      });
+      setConfirmTransfer(false);
+      setTransferTargetMembershipId("");
+      setFeedback("Shop ownership transferred and audited cleanly.");
+      await Promise.all([staffQuery.refetch(), auditQuery.refetch(), refetch()]);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Ownership transfer failed");
     }
   }
 
@@ -313,6 +340,13 @@ export default function SellerTeamPage() {
               onChange={(e) => setRoleName(e.target.value)}
               placeholder="Packing Lead"
             />
+            <FormField
+              id="role-max-refund"
+              label="Max refund approval cap (INR)"
+              type="number"
+              value={maxRefundInr}
+              onChange={(e) => setMaxRefundInr(e.target.value)}
+            />
             <fieldset className="space-y-2">
               <legend className="text-sm font-medium text-[#1B2420]">Capabilities</legend>
               <div className="grid max-h-48 grid-cols-1 gap-1.5 overflow-y-auto rounded-lg border border-[#E3DACB] p-3 sm:grid-cols-2">
@@ -340,6 +374,45 @@ export default function SellerTeamPage() {
               </div>
             ))}
           </div>
+
+          {identity.memberships.find((m) => m.shop.id === selectedShopId)?.role.key === "OWNER" ? (
+            <form onSubmit={handleTransferOwnership} className="space-y-3 border-t border-[#E3DACB] pt-4">
+              <h3 className="text-sm font-semibold text-[#163A32]">
+                Transfer Storefront Ownership (MFA Required)
+              </h3>
+              <p className="text-xs text-[#526059]">
+                Transfers primary ownership to another active member with TOTP MFA enabled and
+                re-assigns your membership to Manager.
+              </p>
+              <select
+                aria-label="New shop owner"
+                value={transferTargetMembershipId}
+                onChange={(e) => setTransferTargetMembershipId(e.target.value)}
+                className="min-h-11 w-full rounded-lg border border-[#D4CBB9] bg-white px-3 text-sm"
+              >
+                <option value="">Select eligible active member...</option>
+                {(staffQuery.data?.members ?? [])
+                  .filter((m) => m.user.id !== identity.user.id)
+                  .map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.user.email} ({m.role.name}
+                      {m.user.twoFactorEnabled ? " • MFA active" : " • MFA missing"})
+                    </option>
+                  ))}
+              </select>
+              <label className="flex items-center gap-2 text-xs text-[#47544D]">
+                <input
+                  type="checkbox"
+                  checked={confirmTransfer}
+                  onChange={(e) => setConfirmTransfer(e.target.checked)}
+                />
+                <span>I confirm transferring owner control of this storefront</span>
+              </label>
+              <Button type="submit" size="sm" variant="danger">
+                Transfer Ownership
+              </Button>
+            </form>
+          ) : null}
         </Card>
       </div>
     </div>

@@ -122,6 +122,7 @@ export default function AdminDashboardPage() {
   const [planMaxProducts, setPlanMaxProducts] = useState("100");
   const [planMaxSeats, setPlanMaxSeats] = useState("10");
   const [planCommissionBps, setPlanCommissionBps] = useState("500");
+  const [auditActionFilter, setAuditActionFilter] = useState("");
 
   const role = identity?.user.platformRole ?? "USER";
   const mfaReady = Boolean(identity?.user.twoFactorEnabled);
@@ -175,9 +176,14 @@ export default function AdminDashboardPage() {
   });
 
   const auditQuery = useQuery({
-    queryKey: ["admin", "audit"],
+    queryKey: ["admin", "audit", auditActionFilter],
     enabled: Boolean(identity && isPlatformStaff && mfaReady),
-    queryFn: () => apiRequest<AuditResponse>("/api/v1/admin/audit?limit=25"),
+    queryFn: () => {
+      const qs = auditActionFilter.trim()
+        ? `&action=${encodeURIComponent(auditActionFilter.trim())}`
+        : "";
+      return apiRequest<AuditResponse>(`/api/v1/admin/audit?limit=25${qs}`);
+    },
   });
 
   if (isLoading) {
@@ -296,6 +302,28 @@ export default function AdminDashboardPage() {
     }
   }
 
+  async function handleReconcileAttempt(paymentAttemptId: string) {
+    setFeedback(null);
+    setErrorMsg(null);
+    try {
+      const res = await apiRequest<{ reconciled: boolean; status: string }>(
+        `/api/v1/payments/attempts/${paymentAttemptId}/reconcile`,
+        {
+          method: "POST",
+          body: JSON.stringify({}),
+        },
+      );
+      setFeedback(
+        res.reconciled
+          ? `Payment attempt reconciled (${res.status}).`
+          : `Reconciliation checked provider: current status ${res.status}.`,
+      );
+      await diagnosticsQuery.refetch();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Reconciliation check failed");
+    }
+  }
+
   async function handleUpsertPlan(e: React.FormEvent) {
     e.preventDefault();
     setFeedback(null);
@@ -366,7 +394,15 @@ export default function AdminDashboardPage() {
         <Card className="space-y-3 p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-lg font-semibold text-[#1B2420]">Platform Reports (Super Admin)</h2>
-            <Badge tone="neutral">{reportsQuery.data.notice}</Badge>
+            <div className="flex items-center gap-2">
+              <Badge tone="neutral">{reportsQuery.data.notice}</Badge>
+              <a
+                href="/api/v1/admin/reports.csv"
+                className="inline-flex min-h-9 items-center rounded-lg border border-[#D4CBB9] bg-white px-3 text-xs font-medium text-[#163A32] hover:bg-[#F2ECE1]"
+              >
+                Export CSV
+              </a>
+            </div>
           </div>
           <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
             <div className="rounded-lg border border-[#E3DACB] bg-[#FAF7F2] p-3">
@@ -669,17 +705,26 @@ export default function AdminDashboardPage() {
               <div className="space-y-2">
                 <h3 className="text-sm font-semibold text-[#163A32]">Recent Payment Attempts</h3>
                 {(diagnosticsQuery.data?.paymentAttempts ?? []).slice(0, 8).map((pa) => (
-                  <div key={pa.id} className="rounded border border-[#E3DACB] p-2.5 text-xs">
-                    <div className="flex justify-between font-medium">
-                      <span>
-                        {pa.purpose} • {pa.providerMode}
-                      </span>
-                      <span>
-                        {formatInrMinor(pa.amountMinor)} ({pa.status})
-                      </span>
+                  <div
+                    key={pa.id}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded border border-[#E3DACB] p-2.5 text-xs"
+                  >
+                    <div>
+                      <div className="font-medium">
+                        {pa.purpose} • {pa.providerMode} — {formatInrMinor(pa.amountMinor)} ({pa.status})
+                      </div>
+                      {pa.failureReason ? (
+                        <p className="mt-1 text-[#911E1E]">{pa.failureReason}</p>
+                      ) : null}
                     </div>
-                    {pa.failureReason ? (
-                      <p className="mt-1 text-[#911E1E]">{pa.failureReason}</p>
+                    {pa.providerOrderId && pa.status === "PENDING_PROVIDER" ? (
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => handleReconcileAttempt(pa.id)}
+                      >
+                        Reconcile
+                      </Button>
                     ) : null}
                   </div>
                 ))}
@@ -706,12 +751,43 @@ export default function AdminDashboardPage() {
                 ))}
               </div>
             </div>
+            <div className="space-y-2 border-t border-[#E3DACB] pt-4">
+              <h3 className="text-sm font-semibold text-[#163A32]">Webhook &amp; Provider Events</h3>
+              {(diagnosticsQuery.data?.providerEvents ?? []).length === 0 ? (
+                <p className="text-xs text-[#526059]">No provider webhook events recorded yet.</p>
+              ) : (
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {(diagnosticsQuery.data?.providerEvents ?? []).slice(0, 6).map((ev) => (
+                    <div key={ev.id} className="rounded border border-[#E3DACB] p-2.5 text-xs">
+                      <p className="font-medium">
+                        {ev.provider} • {ev.eventType} ({ev.processingStatus})
+                      </p>
+                      <p className="text-[#526059]">
+                        ID: {ev.eventId} • Signature: {ev.signatureValid ? "Valid" : "Invalid"}
+                      </p>
+                      {ev.processingError ? (
+                        <p className="text-[#911E1E]">{ev.processingError}</p>
+                      ) : null}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </Card>
         </>
       ) : null}
 
       <Card className="space-y-3 p-6">
-        <h2 className="text-lg font-semibold text-[#1B2420]">Platform Audit Trail (Scoped)</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-semibold text-[#1B2420]">Platform Audit Trail (Scoped)</h2>
+          <input
+            aria-label="Filter audit action"
+            value={auditActionFilter}
+            onChange={(e) => setAuditActionFilter(e.target.value)}
+            placeholder="Filter action (e.g. admin.shop)"
+            className="min-h-9 w-full rounded-lg border border-[#D4CBB9] bg-white px-3 text-xs sm:w-64"
+          />
+        </div>
         <div className="space-y-2 text-xs">
           {(auditQuery.data?.entries ?? []).slice(0, 15).map((e) => (
             <div
