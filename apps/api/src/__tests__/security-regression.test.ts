@@ -5,6 +5,7 @@ import { createApp, createDefaultAppContext } from "../app.js";
 import { parseConfig } from "../config/env.js";
 import { createLogger } from "../lib/logger.js";
 import { createPrismaDatabase, type DatabaseHandles } from "../lib/prisma.js";
+import { validateAndSanitizeRasterUpload } from "../lib/storage.js";
 import { ensureDefaultCategories } from "../modules/catalog/service.js";
 import { provisionDefaultRolesForShop } from "../modules/permissions/service.js";
 import { ensureDefaultPlans } from "../modules/subscriptions/service.js";
@@ -319,7 +320,14 @@ describe("Phase 14 Security Regression Suite", () => {
     expect(badOrigin.status).toBe(403);
     expect(badOrigin.body.error.code).toBe("ORIGIN_FORBIDDEN");
 
-    // 6. Invalid Razorpay webhook signature is rejected
+    // 6. Invalid Razorpay webhook signature & non-JSON Content-Type rejected cleanly
+    const badWebhookType = await request(app)
+      .post("/api/v1/webhooks/razorpay")
+      .set("Content-Type", "text/plain")
+      .set("x-razorpay-signature", "0".repeat(64))
+      .send("raw-text");
+    expect(badWebhookType.status).toBe(415);
+
     const badWebhook = await request(app)
       .post("/api/v1/webhooks/razorpay")
       .set("Content-Type", "application/json")
@@ -327,7 +335,7 @@ describe("Phase 14 Security Regression Suite", () => {
       .send(JSON.stringify({ event: "payment.captured", payload: {} }));
     expect(badWebhook.status).toBe(400);
 
-    // 7. Malicious SVG / script upload rejected even when STORAGE_MODE=local_dev
+    // 7. Malicious SVG / script upload rejected & JPEG/WebP metadata segments stripped cleanly in local_dev mode
     const svgUpload = await sellerA.agent
       .post(`/api/v1/shops/${shopA.id}/products/media/upload`)
       .set("Origin", "http://localhost:3000")
@@ -337,7 +345,53 @@ describe("Phase 14 Security Regression Suite", () => {
       .send(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>'));
     expect(svgUpload.status).toBe(400);
 
-    // 8. Oversized JSON payload (>256kb) rejected with 413
+    const exifPayload = Buffer.from("Exif\0\0SecretCameraGPS");
+    const exifSeg = Buffer.alloc(4 + exifPayload.length);
+    exifSeg[0] = 0xff;
+    exifSeg[1] = 0xe1; // APP1 EXIF marker
+    exifSeg.writeUInt16BE(2 + exifPayload.length, 2);
+    exifPayload.copy(exifSeg, 4);
+
+    const sof0Seg = Buffer.from([0xff, 0xc0, 0x00, 0x0b, 0x08, 0x00, 0x64, 0x00, 0x64, 0x01, 0x01, 0x11, 0x00]);
+    const sosEoi = Buffer.from([0xff, 0xda, 0x00, 0x08, 0x01, 0x01, 0x00, 0x00, 0x3f, 0x00, 0xaa, 0xff, 0xd9]);
+    const dirtyJpeg = Buffer.concat([Buffer.from([0xff, 0xd8]), exifSeg, sof0Seg, sosEoi]);
+    const sanitizedJpeg = validateAndSanitizeRasterUpload(dirtyJpeg, ".jpg");
+    expect(sanitizedJpeg.mimeType).toBe("image/jpeg");
+    expect(sanitizedJpeg.width).toBe(100);
+    expect(sanitizedJpeg.height).toBe(100);
+    expect(sanitizedJpeg.buffer.includes(Buffer.from("SecretCameraGPS"))).toBe(false);
+
+    const validJpgUpload = await sellerA.agent
+      .post(`/api/v1/shops/${shopA.id}/products/media/upload`)
+      .set("Origin", "http://localhost:3000")
+      .set("x-csrf-token", sellerA.csrf)
+      .set("Content-Type", "image/jpeg")
+      .set("x-filename", "craft-lamp.jpg")
+      .send(dirtyJpeg);
+    expect(validJpgUpload.status).toBe(201);
+    expect(validJpgUpload.body.upload.objectKey).toMatch(/^[^/]+\/[0-9a-f-]+\.jpg$/);
+
+    // 7b. Public search emits durable PG rate-limit headers & email verification logs safely to dev_sink
+    const searchRateRes = await request(app).get("/api/v1/public/products?q=Brass");
+    expect(searchRateRes.status).toBe(200);
+    expect(Number(searchRateRes.headers["x-ratelimit-limit"])).toBeGreaterThanOrEqual(300);
+
+    const verifyEmailRes = await buyer.agent
+      .post("/api/auth/send-verification-email")
+      .set("Origin", "http://localhost:3000")
+      .send({ email: "sec-reg-buyer@example.com", callbackURL: "http://localhost:3000/account" });
+    expect(verifyEmailRes.status).toBe(200);
+    const outboxRec = await db.prisma.emailOutbox.findFirst({
+      where: { toEmail: "sec-reg-buyer@example.com", template: "email_verification" },
+      orderBy: { createdAt: "desc" },
+    });
+    expect(outboxRec?.status).toBe("QUEUED_DEV_SINK");
+    expect(outboxRec?.bodyPreview).toContain("redacted");
+
+    // 8. Non-admin access to admin reports CSV denied (403); oversized JSON payload (>256kb) rejected with 413
+    const nonAdminCsv = await sellerA.agent.get("/api/v1/admin/reports.csv");
+    expect(nonAdminCsv.status).toBe(403);
+
     const oversized = await sellerA.agent
       .post(`/api/v1/shops/${shopA.id}/roles`)
       .set("Origin", "http://localhost:3000")

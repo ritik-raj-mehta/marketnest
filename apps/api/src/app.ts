@@ -118,6 +118,20 @@ export function createApp(ctx: AppContext): Express {
   // Capture raw JSON bytes for webhook signature verification before express.json()
   app.use(
     "/api/v1/webhooks/razorpay",
+    (req, res, next) => {
+      if (!req.is("application/json")) {
+        res.status(415).json({
+          error: {
+            code: "VALIDATION_ERROR",
+            message: "Webhook Content-Type must be application/json",
+            requestId: req.requestId,
+          },
+        });
+        return;
+      }
+      next();
+    },
+    createPgRateLimiter(ctx.db.prisma, { namespace: "webhook-razorpay", limit: 240, windowMs: 5 * 60_000 }),
     express.raw({ type: "application/json", limit: "128kb" }),
   );
   app.use(
@@ -191,10 +205,26 @@ export function createApp(ctx: AppContext): Express {
     }
   });
 
+  app.use(
+    "/api/v1/public/products",
+    createPgRateLimiter(ctx.db.prisma, {
+      namespace: "public-search",
+      limit: Math.max(300, maxAuthReqs),
+      windowMs: 60_000,
+    }),
+  );
   app.use("/api/v1/public", createPublicCatalogRouter(ctx.db.prisma));
   app.use("/api/v1/identity", createIdentityRouter(ctx.db.prisma, ctx.config));
   app.use("/api/v1/wishlist", createWishlistRouter(ctx.db.prisma));
   app.use("/api/v1/cart", createCartRouter(ctx.db.prisma));
+  app.use(
+    "/api/v1/checkout/attempts",
+    createPgRateLimiter(ctx.db.prisma, {
+      namespace: "checkout-attempts",
+      limit: Math.max(60, maxAuthReqs),
+      windowMs,
+    }),
+  );
   app.use("/api/v1/checkout", createCheckoutRouter(ctx.db.prisma, ctx.config));
   app.use("/api/v1/payments", createPaymentsRouter(ctx.db.prisma, ctx.config, ctx.paymentProvider));
   app.use("/api/v1/orders", createCustomerOrdersRouter(ctx.db.prisma));
@@ -210,6 +240,14 @@ export function createApp(ctx: AppContext): Express {
   app.use("/api/v1/shops/:shopId/roles", createShopRolesRouter(ctx.db.prisma));
   app.use("/api/v1/shops/:shopId/staff", createShopMembershipsRouter(ctx.db.prisma));
   app.use("/api/v1/shops/:shopId/subscription", createShopSubscriptionsRouter(ctx.db.prisma, ctx.config));
+  app.use(
+    "/api/v1/shops/:shopId/products/media/upload",
+    createPgRateLimiter(ctx.db.prisma, {
+      namespace: "media-upload",
+      limit: Math.max(60, maxAuthReqs),
+      windowMs,
+    }),
+  );
   app.use("/api/v1/shops/:shopId/products", createSellerCatalogRouter(ctx.db.prisma, ctx.storage));
   app.use("/api/v1/shops/:shopId/inventory", createShopInventoryRouter(ctx.db.prisma));
   app.use("/api/v1/shops/:shopId/orders", createShopOrdersRouter(ctx.db.prisma, ctx.paymentProvider));

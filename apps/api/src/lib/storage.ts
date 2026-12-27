@@ -57,21 +57,65 @@ function stripPngNonEssentialChunks(buf: Buffer): Buffer {
 function inspectJpeg(buf: Buffer): { width: number; height: number } | null {
   if (buf.length < 4 || buf[0] !== 0xff || buf[1] !== 0xd8 || buf[2] !== 0xff) return null;
   let offset = 2;
-  while (offset + 9 < buf.length) {
+  let dims: { width: number; height: number } | null = null;
+  while (offset + 4 <= buf.length) {
     if (buf[offset] !== 0xff) return null;
-    const marker = buf[offset + 1]!;
-    if (marker === 0xc0 || marker === 0xc2) {
-      return {
-        height: buf.readUInt16BE(offset + 5),
-        width: buf.readUInt16BE(offset + 7),
+    while (offset < buf.length && buf[offset] === 0xff) offset += 1;
+    if (offset >= buf.length) break;
+    const marker = buf[offset]!;
+    offset += 1;
+    if (marker === 0xd9 || marker === 0xda) break;
+    if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) continue;
+    if (offset + 2 > buf.length) return null;
+    const segLen = buf.readUInt16BE(offset);
+    if (segLen < 2 || offset + segLen > buf.length) return null;
+    if (marker >= 0xc0 && marker <= 0xc3 && segLen >= 7) {
+      dims = {
+        height: buf.readUInt16BE(offset + 3),
+        width: buf.readUInt16BE(offset + 5),
       };
     }
-    if (marker === 0xd9 || marker === 0xda) break;
-    const segLen = buf.readUInt16BE(offset + 2);
-    if (segLen < 2) return null;
-    offset += 2 + segLen;
+    offset += segLen;
   }
-  return { width: 800, height: 600 };
+  return dims ?? { width: 800, height: 600 };
+}
+
+function stripJpegMetadataSegments(buf: Buffer): Buffer {
+  // Preserve SOI (FFD8), APP0/JFIF (FFE0), tables/frames, and SOS scan data; strip APP1..APP15 (EXIF/XMP/IPTC) and COM comments
+  const kept: Buffer[] = [buf.subarray(0, 2)];
+  let offset = 2;
+  while (offset < buf.length) {
+    if (buf[offset] !== 0xff) {
+      throw new AppError("VALIDATION_ERROR", "Corrupted JPEG marker structure");
+    }
+    const markerStart = offset;
+    while (offset < buf.length && buf[offset] === 0xff) offset += 1;
+    if (offset >= buf.length) break;
+    const marker = buf[offset]!;
+    offset += 1;
+
+    if (marker === 0xda || marker === 0xd9) {
+      kept.push(buf.subarray(markerStart));
+      break;
+    }
+    if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) {
+      kept.push(buf.subarray(markerStart, offset));
+      continue;
+    }
+    if (offset + 2 > buf.length) {
+      throw new AppError("VALIDATION_ERROR", "Truncated JPEG segment");
+    }
+    const segLen = buf.readUInt16BE(offset);
+    if (segLen < 2 || offset + segLen > buf.length) {
+      throw new AppError("VALIDATION_ERROR", "Invalid JPEG segment length");
+    }
+    const isMetadata = (marker >= 0xe1 && marker <= 0xef) || marker === 0xfe;
+    if (!isMetadata) {
+      kept.push(buf.subarray(markerStart, offset + segLen));
+    }
+    offset += segLen;
+  }
+  return Buffer.concat(kept);
 }
 
 function inspectWebp(buf: Buffer): { width: number; height: number } | null {
@@ -79,6 +123,34 @@ function inspectWebp(buf: Buffer): { width: number; height: number } | null {
   if (buf.subarray(0, 4).toString("ascii") !== "RIFF") return null;
   if (buf.subarray(8, 12).toString("ascii") !== "WEBP") return null;
   return { width: 800, height: 600 };
+}
+
+function stripWebpMetadataChunks(buf: Buffer): Buffer {
+  const kept: Buffer[] = [];
+  let offset = 12;
+  while (offset + 8 <= buf.length) {
+    const fourcc = buf.subarray(offset, offset + 4).toString("ascii");
+    const chunkSize = buf.readUInt32LE(offset + 4);
+    const padded = chunkSize + (chunkSize % 2);
+    if (offset + 8 + chunkSize > buf.length) {
+      throw new AppError("VALIDATION_ERROR", "Truncated WebP RIFF chunk");
+    }
+    if (fourcc !== "EXIF" && fourcc !== "XMP ") {
+      const end = Math.min(buf.length, offset + 8 + padded);
+      const chunk = Buffer.from(buf.subarray(offset, end));
+      if (fourcc === "VP8X" && chunkSize >= 10) {
+        chunk[8] = chunk[8]! & ~0x0c; // Clear EXIF (0x08) and XMP (0x04) metadata feature flags
+      }
+      kept.push(chunk);
+    }
+    offset += 8 + padded;
+  }
+  const body = Buffer.concat(kept);
+  const header = Buffer.alloc(12);
+  header.write("RIFF", 0, "ascii");
+  header.writeUInt32LE(4 + body.length, 4);
+  header.write("WEBP", 8, "ascii");
+  return Buffer.concat([header, body]);
 }
 
 export function validateAndSanitizeRasterUpload(
@@ -114,11 +186,11 @@ export function validateAndSanitizeRasterUpload(
 
   const jpgDims = inspectJpeg(buf);
   if (jpgDims) {
-    if (jpgDims.width > MAX_DIMENSION || jpgDims.height > MAX_DIMENSION) {
+    if (jpgDims.width < 1 || jpgDims.height < 1 || jpgDims.width > MAX_DIMENSION || jpgDims.height > MAX_DIMENSION) {
       throw new AppError("VALIDATION_ERROR", `Image dimensions must be <= ${MAX_DIMENSION}px`);
     }
     return {
-      buffer: buf,
+      buffer: stripJpegMetadataSegments(buf),
       mimeType: "image/jpeg",
       ext: ".jpg",
       width: jpgDims.width,
@@ -129,7 +201,7 @@ export function validateAndSanitizeRasterUpload(
   const webpDims = inspectWebp(buf);
   if (webpDims) {
     return {
-      buffer: buf,
+      buffer: stripWebpMetadataChunks(buf),
       mimeType: "image/webp",
       ext: ".webp",
       width: webpDims.width,

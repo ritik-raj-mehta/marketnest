@@ -5,6 +5,55 @@ import { twoFactor } from "better-auth/plugins";
 import type { AppConfig } from "../config/env.js";
 import type { Logger } from "./logger.js";
 
+async function recordAuthEmailDelivery(
+  prisma: PrismaClient,
+  config: AppConfig,
+  logger: Logger,
+  params: {
+    userId: string;
+    email: string;
+    subject: string;
+    template: "password_reset" | "email_verification";
+    devPreview: string;
+  },
+): Promise<void> {
+  if (config.EMAIL_MODE === "dev_sink" && config.NODE_ENV !== "production") {
+    await prisma.emailOutbox.create({
+      data: {
+        toEmail: params.email,
+        subject: params.subject,
+        // Never persist raw tokens or secret links into outbox logs
+        bodyPreview: params.devPreview,
+        template: params.template,
+        status: "QUEUED_DEV_SINK",
+        deliveryMode: config.EMAIL_MODE,
+      },
+    });
+    logger.info("Auth email recorded in dev mail sink", {
+      userId: params.userId,
+      email: params.email,
+      template: params.template,
+    });
+    return;
+  }
+
+  await prisma.emailOutbox.create({
+    data: {
+      toEmail: params.email,
+      subject: params.subject,
+      bodyPreview: "Email delivery unavailable in zero-spend hosted mode.",
+      template: params.template,
+      status: "BLOCKED_NO_PROVIDER",
+      deliveryMode: config.EMAIL_MODE,
+      error: "No verified zero-cost hosted email provider is configured.",
+    },
+  });
+  logger.warn("Auth email delivery blocked (no hosted email provider)", {
+    userId: params.userId,
+    template: params.template,
+  });
+}
+
 export function createAuth(config: AppConfig, prisma: PrismaClient, logger: Logger) {
   return betterAuth({
     appName: "MarketNest",
@@ -20,38 +69,24 @@ export function createAuth(config: AppConfig, prisma: PrismaClient, logger: Logg
       maxPasswordLength: 128,
       requireEmailVerification: false,
       async sendResetPassword({ user }) {
-        if (config.EMAIL_MODE === "dev_sink" && config.NODE_ENV !== "production") {
-          await prisma.emailOutbox.create({
-            data: {
-              toEmail: user.email,
-              subject: "MarketNest Password Reset Request",
-              // Never persist raw reset tokens or secret links into outbox logs
-              bodyPreview: "Password reset initiated via local dev sink (token redacted).",
-              template: "password_reset",
-              status: "QUEUED_DEV_SINK",
-              deliveryMode: config.EMAIL_MODE,
-            },
-          });
-          logger.info("Password reset recorded in dev mail sink", {
-            userId: user.id,
-            email: user.email,
-          });
-          return;
-        }
-
-        await prisma.emailOutbox.create({
-          data: {
-            toEmail: user.email,
-            subject: "MarketNest Password Reset Request",
-            bodyPreview: "Email delivery unavailable in zero-spend hosted mode.",
-            template: "password_reset",
-            status: "BLOCKED_NO_PROVIDER",
-            deliveryMode: config.EMAIL_MODE,
-            error: "No verified zero-cost hosted email provider is configured.",
-          },
-        });
-        logger.warn("Password reset email delivery blocked (no hosted email provider)", {
+        await recordAuthEmailDelivery(prisma, config, logger, {
           userId: user.id,
+          email: user.email,
+          subject: "MarketNest Password Reset Request",
+          template: "password_reset",
+          devPreview: "Password reset initiated via local dev sink (token redacted).",
+        });
+      },
+    },
+    emailVerification: {
+      sendOnSignUp: false,
+      async sendVerificationEmail({ user }) {
+        await recordAuthEmailDelivery(prisma, config, logger, {
+          userId: user.id,
+          email: user.email,
+          subject: "MarketNest Email Verification",
+          template: "email_verification",
+          devPreview: "Email verification recorded via local dev sink (token redacted).",
         });
       },
     },

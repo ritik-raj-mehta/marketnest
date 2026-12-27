@@ -1,6 +1,7 @@
 import {
   moneyMinorSchema,
   paginationQuerySchema,
+  sanitizeCsvCell,
   slugSchema,
 } from "@marketnest/contracts";
 import type { PrismaClient } from "@prisma/client";
@@ -316,6 +317,56 @@ export function createAdminPlatformRouter(prisma: PrismaClient, jobs: JobRunner)
     }
   });
 
+  router.get("/reports.csv", requirePlatformCapability("reports.platform"), async (_req, res, next) => {
+    try {
+      const orders = await prisma.sellerOrder.findMany({
+        include: {
+          shop: { select: { slug: true, name: true } },
+          parentOrder: { select: { orderNumber: true, paymentStatus: true, currency: true } },
+        },
+        orderBy: { createdAt: "desc" },
+        take: 500,
+      });
+
+      const header = [
+        "ParentOrderNumber",
+        "SellerOrderNumber",
+        "ShopSlug",
+        "ShopName",
+        "PaymentStatus",
+        "FulfilmentStatus",
+        "TotalMinorINR",
+        "Currency",
+        "CreatedAt",
+      ]
+        .map(sanitizeCsvCell)
+        .join(",");
+
+      const rows = orders.map((o) =>
+        [
+          o.parentOrder.orderNumber,
+          o.sellerOrderNumber,
+          o.shop.slug,
+          o.shop.name,
+          o.parentOrder.paymentStatus,
+          o.fulfilmentStatus,
+          o.totalMinor,
+          o.parentOrder.currency,
+          o.createdAt.toISOString(),
+        ]
+          .map(sanitizeCsvCell)
+          .join(","),
+      );
+
+      const csv = [header, ...rows].join("\r\n");
+      res.setHeader("Content-Type", "text/csv; charset=utf-8");
+      res.setHeader("Content-Disposition", 'attachment; filename="marketnest-platform-report-demo.csv"');
+      res.status(200).send(csv);
+    } catch (err) {
+      next(err);
+    }
+  });
+
   // 5. Support & Disputes (SUPPORT + SUPER_ADMIN)
   router.get("/disputes", requirePlatformCapability("disputes.manage"), async (req, res, next) => {
     try {
@@ -487,6 +538,8 @@ export function createAdminPlatformRouter(prisma: PrismaClient, jobs: JobRunner)
     try {
       const query = paginationQuerySchema.parse(req.query);
       const role = req.auth!.user.platformRole;
+      const actionSearch =
+        typeof req.query.action === "string" ? req.query.action.trim().slice(0, 64) : "";
 
       const actionFilter =
         role === "SUPER_ADMIN"
@@ -498,6 +551,7 @@ export function createAdminPlatformRouter(prisma: PrismaClient, jobs: JobRunner)
       const where = {
         scopeType: "PLATFORM",
         ...(actionFilter ? { action: actionFilter } : {}),
+        ...(actionSearch ? { AND: [{ action: { contains: actionSearch, mode: "insensitive" as const } }] } : {}),
       };
 
       const [entries, total] = await Promise.all([

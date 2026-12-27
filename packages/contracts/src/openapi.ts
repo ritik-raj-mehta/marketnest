@@ -122,8 +122,11 @@ export function buildMarketNestOpenApiSpec(serverUrl = "/"): OpenApiDocument {
       "/api/v1/payments/checkout/{attemptId}/razorpay-verify": {
         post: { summary: "Verify Razorpay Test Mode signature + authoritative API lookup", security: [{ cookieAuth: [], csrfToken: [] }], responses: { "200": { description: "Verified & captured" } } },
       },
+      "/api/v1/payments/attempts/{paymentAttemptId}/reconcile": {
+        post: { summary: "Reconcile unresolved payment attempt through authoritative provider lookup", security: [{ cookieAuth: [], csrfToken: [] }], responses: { "200": { description: "Reconciliation status" } } },
+      },
       "/api/v1/webhooks/razorpay": {
-        post: { summary: "Raw-body HMAC-verified Razorpay webhook receiver with ProviderEvent deduplication", responses: { "200": { description: "Processed or deduplicated" }, "400": { description: "Invalid webhook signature" } } },
+        post: { summary: "Raw-body HMAC-verified Razorpay webhook receiver with ProviderEvent deduplication", responses: { "200": { description: "Processed or deduplicated" }, "400": { description: "Invalid webhook signature" }, "415": { description: "Invalid webhook Content-Type" } } },
       },
       "/api/v1/shops/{shopId}/products": {
         get: { summary: "List shop catalogue (requires products.read)", security: [{ cookieAuth: [] }], responses: { "200": { description: "Shop products" } } },
@@ -132,6 +135,9 @@ export function buildMarketNestOpenApiSpec(serverUrl = "/"): OpenApiDocument {
       "/api/v1/shops/{shopId}/roles": {
         get: { summary: "List shop roles & 16 capability mappings", security: [{ cookieAuth: [] }], responses: { "200": { description: "Roles" } } },
         post: { summary: "Create custom shop role enforcing anti-escalation (MFA)", security: [{ cookieAuth: [], csrfToken: [] }], responses: { "201": { description: "Created" } } },
+      },
+      "/api/v1/shops/{shopId}/transfer-ownership": {
+        post: { summary: "Transfer shop ownership to an MFA-enabled active member (MFA)", security: [{ cookieAuth: [], csrfToken: [] }], responses: { "200": { description: "Ownership transferred" }, "403": { description: "MFA required or forbidden" } } },
       },
       "/api/v1/shops/{shopId}/orders/{sellerOrderId}/fulfilment": {
         patch: { summary: "Advance SellerOrder fulfilment state & simulated shipment tracking", security: [{ cookieAuth: [], csrfToken: [] }], responses: { "200": { description: "Transitioned" }, "409": { description: "Invalid transition" } } },
@@ -142,6 +148,9 @@ export function buildMarketNestOpenApiSpec(serverUrl = "/"): OpenApiDocument {
       "/api/v1/admin/plans": {
         get: { summary: "List seller subscription tiers (SUPER_ADMIN + MFA)", security: [{ cookieAuth: [] }], responses: { "200": { description: "Plans" } } },
         post: { summary: "Create or update seller plan tier (SUPER_ADMIN + MFA)", security: [{ cookieAuth: [], csrfToken: [] }], responses: { "201": { description: "Plan saved" } } },
+      },
+      "/api/v1/admin/reports.csv": {
+        get: { summary: "Formula-safe CSV platform order report export (SUPER_ADMIN + MFA)", security: [{ cookieAuth: [] }], responses: { "200": { description: "Sanitized CSV" } } },
       },
       "/api/v1/notifications": {
         get: { summary: "List customer/seller in-app notifications", security: [{ cookieAuth: [] }], responses: { "200": { description: "Notifications inbox" } } },
