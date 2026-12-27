@@ -1,4 +1,5 @@
 import { toNodeHandler } from "better-auth/node";
+import { buildMarketNestOpenApiSpec } from "@marketnest/contracts";
 import cookieParser from "cookie-parser";
 import express, { type Express } from "express";
 import path from "node:path";
@@ -171,6 +172,10 @@ export function createApp(ctx: AppContext): Express {
       emailMode: ctx.config.EMAIL_MODE,
       notice: "Demo — no real payments",
     });
+  });
+
+  app.get("/api/v1/public/openapi.json", (_req, res) => {
+    res.status(200).json(buildMarketNestOpenApiSpec("/"));
   });
 
   app.get("/api/v1/public/plans", async (_req, res, next) => {

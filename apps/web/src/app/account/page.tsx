@@ -1,11 +1,33 @@
 "use client";
 
+import { formatInrMinor } from "@marketnest/contracts";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
 import { Badge, Button, Card, FormField } from "@/components/ui";
 import { useIdentity } from "@/features/auth/use-session";
 import { apiRequest } from "@/lib/api-client";
+
+interface WishlistEntry {
+  id: string;
+  productId: string;
+  product: {
+    id: string;
+    title: string;
+    slug: string;
+    shop: { name: string; slug: string };
+    variants: Array<{ priceMinor: number }>;
+  };
+}
+
+interface DisputeEntry {
+  id: string;
+  parentOrderId: string;
+  subject: string;
+  status: string;
+  resolutionNotes: string | null;
+  parentOrder: { orderNumber: string };
+}
 
 interface AddressRecord {
   id: string;
@@ -59,6 +81,18 @@ export default function AccountPage() {
     enabled: Boolean(identity),
     queryFn: () =>
       apiRequest<{ currentSessionId: string; sessions: SessionRecord[] }>("/api/v1/identity/sessions"),
+  });
+
+  const wishlistQuery = useQuery({
+    queryKey: ["wishlist"],
+    enabled: Boolean(identity),
+    queryFn: () => apiRequest<{ items: WishlistEntry[] }>("/api/v1/wishlist"),
+  });
+
+  const disputesQuery = useQuery({
+    queryKey: ["disputes", "mine"],
+    enabled: Boolean(identity),
+    queryFn: () => apiRequest<{ disputes: DisputeEntry[] }>("/api/v1/disputes/mine"),
   });
 
   if (isLoading) {
@@ -171,6 +205,12 @@ export default function AccountPage() {
     await apiRequest(`/api/v1/identity/sessions/${id}`, { method: "DELETE" });
     await sessionsQuery.refetch();
     await refetch();
+  }
+
+  async function handleRemoveWishlist(productId: string) {
+    setErrorMessage(null);
+    await apiRequest(`/api/v1/wishlist/${productId}`, { method: "DELETE" });
+    await wishlistQuery.refetch();
   }
 
   async function handleAcceptInvitation(e: React.FormEvent) {
@@ -414,6 +454,75 @@ export default function AccountPage() {
               );
             })}
           </div>
+        </Card>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card className="space-y-4 p-6">
+          <h2 className="text-lg font-semibold text-[#1B2420]">Saved Wishlist</h2>
+          {(wishlistQuery.data?.items ?? []).length === 0 ? (
+            <p className="text-sm text-[#526059]">
+              No saved products yet. Browse <Link href="/marketplace" className="text-[#163A32] underline">Marketplace</Link> to save items.
+            </p>
+          ) : (
+            <div className="space-y-2">
+              {(wishlistQuery.data?.items ?? []).map((item) => (
+                <div
+                  key={item.id}
+                  className="flex items-center justify-between gap-3 rounded-lg border border-[#E3DACB] p-3 text-sm"
+                >
+                  <div className="min-w-0">
+                    <Link
+                      href={`/products/${item.product.id}`}
+                      className="block truncate font-medium text-[#163A32] hover:underline"
+                    >
+                      {item.product.title}
+                    </Link>
+                    <p className="text-xs text-[#526059]">
+                      {item.product.shop.name}
+                      {item.product.variants[0]
+                        ? ` • ${formatInrMinor(item.product.variants[0].priceMinor)}`
+                        : ""}
+                    </p>
+                  </div>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => handleRemoveWishlist(item.product.id)}
+                  >
+                    Remove
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
+        </Card>
+
+        <Card className="space-y-4 p-6">
+          <h2 className="text-lg font-semibold text-[#1B2420]">Support Disputes</h2>
+          {(disputesQuery.data?.disputes ?? []).length === 0 ? (
+            <p className="text-sm text-[#526059]">No open or historical order disputes.</p>
+          ) : (
+            <div className="space-y-2">
+              {(disputesQuery.data?.disputes ?? []).map((d) => (
+                <div key={d.id} className="space-y-1 rounded-lg border border-[#E3DACB] p-3 text-sm">
+                  <div className="flex items-center justify-between gap-2">
+                    <Link
+                      href={`/orders/${d.parentOrderId}`}
+                      className="font-medium text-[#163A32] hover:underline"
+                    >
+                      {d.subject}
+                    </Link>
+                    <Badge tone={d.status === "RESOLVED" ? "success" : "warning"}>{d.status}</Badge>
+                  </div>
+                  <p className="text-xs text-[#526059]">Order {d.parentOrder.orderNumber}</p>
+                  {d.resolutionNotes ? (
+                    <p className="text-xs text-[#47544D]">Resolution: {d.resolutionNotes}</p>
+                  ) : null}
+                </div>
+              ))}
+            </div>
+          )}
         </Card>
       </div>
     </div>

@@ -1,6 +1,6 @@
 # MarketNest Testing & Verification Strategy (`docs/testing.md`)
 
-**Last Verified:** 2026-12-25
+**Last Verified:** 2026-12-27
 
 MarketNest separates automated deterministic CI/local verification (running strictly against isolated local PostgreSQL `marketnest_test` and `PAYMENTS_MODE=simulator`) from manual Razorpay Test Mode verification so external provider calls never run inside CI loops or touch hosted resources.
 
@@ -8,14 +8,14 @@ MarketNest separates automated deterministic CI/local verification (running stri
 
 | Suite | Command | Environment | What It Verifies | Latest Verified Result |
 | --- | --- | --- | --- | --- |
-| Workspace TypeScript | `npm run typecheck` | Local Node | Strict type safety across `@marketnest/contracts`, `@marketnest/api`, `@marketnest/web` | Passed (0 errors) |
-| Production Build | `npm run build` | Local Node | Prisma client generation + Express JS build + Next.js App Router build (16 routes) | Passed (0 errors) |
-| Unit & Component | `npm run test:unit` | Vitest / jsdom | Minor-unit money math, coupon rules, order state transitions, RBAC anti-escalation, CSV escaping, proxy headers, mobile header toggle | `14/14` contracts + `3/3` web passed |
+| Workspace TypeScript | `npm run typecheck` | Local Node | Builds `@marketnest/contracts` & checks strict types across contracts, API, and Next.js | Passed (0 errors) |
+| Production Build | `npm run build` | Local Node | Prisma client generation + Express JS build + Next.js App Router build (18 routes) | Passed (0 errors) |
+| Unit & Component | `npm run test:unit` | Vitest / jsdom | Minor-unit money math, coupon rules, order state transitions, RBAC anti-escalation, CSV escaping, OpenAPI spec integrity, proxy headers, mobile header toggle | `15/15` contracts + `3/3` web passed |
 | API & PostgreSQL Integration | `npm run test:api` | Local `embedded-postgres` (`marketnest_test`) | Identity/MFA, RBAC/ownership transfer, onboarding/plan expiry, catalog FTS + inventory ledger, concurrent final-unit checkout & late post-expiry safe refund, raw-body webhooks & concurrent over-refund lock, multi-shop split invariants, returns & restock, platform moderation/disputes/jobs, **and security regression suite** | `12` test files, `21/21` passed |
-| Full-Stack Browser E2E | `npm run test:e2e:fullstack` | Local PG + Express + Next.js + Playwright (`desktop-chrome` + `mobile-390`) | SSR pages, BFF `/api` proxy & host-only cookies, CSRF/Origin checks, user signup/address persistence, 360px/390px/768px/1024px/1440px overflow = false, keyboard skip link, mobile nav drawer, unauthenticated UX | `18/18` passed |
-| Bundle Secret Audit | `npm run audit:bundles` | `.next/static` build | JS/CSS chunk sizes and zero secret/env string exposure in client bundles | Passed (`28` JS chunks, `0` leaked patterns) |
-| PostgreSQL Query & Load Check | `npm run perf:check` | Local PG + Express loopback | `EXPLAIN ANALYZE` plans & `n=40, c=5` latency quantiles on public/health routes | Passed (`0` failures; `p50` `9.48–74.52 ms`) |
-| Backup & Restore Drill | `npm run backup:drill` | Local PG + isolated `marketnest_restore_verify` | Full logical export + fresh migration + transactional restore + table-by-table row parity | Passed (`42/42` tables, `1269` rows matched) |
+| Full-Stack Browser E2E | `npm run test:e2e:fullstack` | Local PG + Express + Next.js + Playwright (`desktop-chrome` + `mobile-390`) | SSR pages, BFF `/api` proxy & host-only cookies, CSRF/Origin checks, signup/address persistence, 360px/390px/768px/1024px/1440px overflow = false, keyboard skip link, mobile nav drawer, plus full end-to-end onboarding/approval/MFA/billing/catalog-bulk/staff-roles/checkout-fail-&-success/fulfilment/returns/reviews/disputes/notifications/degraded `503` workflows | `19` passed, `1` skipped |
+| Bundle Secret Audit | `npm run audit:bundles` | `.next/static` build | JS/CSS chunk sizes and zero secret/env string exposure in client bundles | Passed (`30` JS chunks, `0` leaked patterns) |
+| PostgreSQL Query & Load Check | `npm run perf:check` | Local PG + Express loopback | `EXPLAIN ANALYZE` plans & `n=40, c=5` latency quantiles on public/health routes | Passed (`0` failures; `p50` `7.88–58.99 ms`) |
+| Backup & Restore Drill | `npm run backup:drill` | Local PG + isolated `marketnest_restore_verify` | Full logical export + fresh migration + transactional restore + table-by-table row parity | Passed (`42/42` tables, `2203` rows matched) |
 
 ## 2. Manual Razorpay Test Mode Verification (Non-Automated)
 Keep Razorpay Test API calls manual outside automated CI runs using non-commercial **Test Mode** credentials (`rzp_test_*`) only:

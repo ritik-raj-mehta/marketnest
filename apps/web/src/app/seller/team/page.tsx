@@ -175,6 +175,21 @@ export default function SellerTeamPage() {
     }
   }
 
+  async function handleChangeMemberRole(membershipId: string, roleId: string) {
+    setFeedback(null);
+    setErrorMsg(null);
+    try {
+      await apiRequest(`/api/v1/shops/${selectedShopId}/staff/${membershipId}`, {
+        method: "PATCH",
+        body: JSON.stringify({ roleId }),
+      });
+      setFeedback("Staff role updated and audited.");
+      await Promise.all([staffQuery.refetch(), auditQuery.refetch()]);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Failed to change role");
+    }
+  }
+
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-10 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -228,9 +243,25 @@ export default function SellerTeamPage() {
                     {member.user.email} • {member.role.name}
                   </p>
                 </div>
-                <Button variant="secondary" size="sm" onClick={() => handleRevokeMember(member.id)}>
-                  Revoke
-                </Button>
+                <div className="flex flex-wrap items-center gap-2">
+                  {member.role.key !== "OWNER" ? (
+                    <select
+                      aria-label={`Change role for ${member.user.email}`}
+                      value={member.role.id}
+                      onChange={(e) => handleChangeMemberRole(member.id, e.target.value)}
+                      className="min-h-9 rounded-lg border border-[#D4CBB9] bg-white px-2 text-xs"
+                    >
+                      {(rolesQuery.data?.roles ?? []).map((r) => (
+                        <option key={r.id} value={r.id}>
+                          {r.name}
+                        </option>
+                      ))}
+                    </select>
+                  ) : null}
+                  <Button variant="secondary" size="sm" onClick={() => handleRevokeMember(member.id)}>
+                    Revoke
+                  </Button>
+                </div>
               </div>
             ))}
           </div>

@@ -32,6 +32,7 @@ export default function NotificationsPage() {
   const notifQuery = useQuery({
     queryKey: ["notifications"],
     enabled: Boolean(identity),
+    retry: false,
     queryFn: () => apiRequest<NotificationsResponse>("/api/v1/notifications"),
   });
 
@@ -110,14 +111,17 @@ export default function NotificationsPage() {
           {feedback}
         </div>
       ) : null}
-      {errorMsg ? (
+      {errorMsg || notifQuery.isError ? (
         <div role="alert" className="rounded-lg border border-[#F2C0C0] bg-[#FCEAEA] p-3 text-sm text-[#911E1E]">
-          {errorMsg}
+          {errorMsg ||
+            (notifQuery.error instanceof Error
+              ? notifQuery.error.message
+              : "Could not load notifications right now.")}
         </div>
       ) : null}
 
       <div className="space-y-3">
-        {(data?.notifications ?? []).length === 0 ? (
+        {notifQuery.isError ? null : (data?.notifications ?? []).length === 0 ? (
           <Card className="p-6 text-sm text-[#526059]">
             No notifications yet. Order updates, moderation notices, and dispute resolutions appear here.
           </Card>

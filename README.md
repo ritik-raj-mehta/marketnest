@@ -37,7 +37,7 @@ npm run dev:web
 ## Technology Stack
 - **Frontend (`apps/web`):** Next.js 16 App Router, React 19, TypeScript, Tailwind CSS v4, React Hook Form, Zod, TanStack Query
 - **Backend (`apps/api`):** Node.js 22, Express 5, TypeScript, Prisma 7 (`@prisma/adapter-pg` + `pg`), PostgreSQL 17
-- **Shared Contracts (`packages/contracts`):** Zod schemas, 16-capability RBAC matrix & delegation rules, minor-unit integer INR math, order/payment state machines, CSV formula sanitization
+- **Shared Contracts (`packages/contracts`):** Zod schemas, OpenAPI 3.1 spec (`buildMarketNestOpenApiSpec` exposed at `/api/v1/public/openapi.json`), 16-capability RBAC matrix & delegation rules, minor-unit integer INR math, order/payment state machines, CSV formula sanitization
 - **Auth & Security:** Better Auth (opaque DB-backed cookie sessions + TOTP MFA), HMAC CSRF protection, exact Origin allowlist, Helmet CSP, PostgreSQL rate limiting
 - **Payments:** Official `razorpay` test-mode adapter (`PAYMENTS_MODE=razorpay_test`, live keys rejected at startup) + deterministic local simulator (`PAYMENTS_MODE=simulator`)
 - **Verification:** Vitest, Testing Library, Supertest, Playwright, bundle secret scanner, `EXPLAIN ANALYZE` latency benchmarks, isolated restore parity drill

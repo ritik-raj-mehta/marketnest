@@ -4,6 +4,11 @@ import fs from "node:fs";
 import net from "node:net";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseConfig } from "../apps/api/dist/config/env.js";
+import { createAuth } from "../apps/api/dist/lib/auth.js";
+import { createLogger } from "../apps/api/dist/lib/logger.js";
+import { createPrismaDatabase } from "../apps/api/dist/lib/prisma.js";
+import { seedDemoData } from "./seed-demo-lib.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
@@ -117,6 +122,8 @@ async function main() {
     PAYMENTS_MODE: "simulator",
     STORAGE_MODE: "seed_only",
     EMAIL_MODE: "dev_sink",
+    AUTH_RATE_LIMIT_MAX: "500",
+    PRISMA_POOL_MAX: "10",
     E2E_FULLSTACK: "1",
     E2E_SKIP_WEBSERVER: "1",
     E2E_BASE_URL: `http://127.0.0.1:${webPort}`,
@@ -126,6 +133,24 @@ async function main() {
   let webProc;
   try {
     await runSyncLike("npx", ["--workspace=@marketnest/api", "prisma", "migrate", "deploy"], rootDir, sharedEnv);
+
+    // Seed synthetic fixtures cleanly and reset E2E super-admin MFA state for repeatable runs
+    const db = createPrismaDatabase(dbUrl, 5);
+    try {
+      const cfg = parseConfig(sharedEnv);
+      const auth = createAuth(cfg, db.prisma, createLogger("error"));
+      await seedDemoData(db.prisma, auth);
+      const e2eAdmin = await db.prisma.user.findUnique({ where: { email: "admin@marketnest.demo" } });
+      if (e2eAdmin) {
+        await db.prisma.twoFactor.deleteMany({ where: { userId: e2eAdmin.id } });
+        await db.prisma.user.update({
+          where: { id: e2eAdmin.id },
+          data: { twoFactorEnabled: false, platformRole: "SUPER_ADMIN" },
+        });
+      }
+    } finally {
+      await db.disconnect();
+    }
 
     apiProc = spawn("node", ["apps/api/dist/server.js"], {
       cwd: rootDir,

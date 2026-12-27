@@ -45,6 +45,10 @@ export default function SellerCatalogPage() {
   const [sku, setSku] = useState("");
   const [priceInr, setPriceInr] = useState("1499");
   const [stock, setStock] = useState("10");
+  const [selectedProductIds, setSelectedProductIds] = useState<string[]>([]);
+  const [bulkConfirmAction, setBulkConfirmAction] = useState<"PUBLISHED" | "ARCHIVED" | null>(
+    null,
+  );
   const [feedback, setFeedback] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -165,6 +169,40 @@ export default function SellerCatalogPage() {
       await movementsQuery.refetch();
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Failed to adjust stock");
+    }
+  }
+
+  function toggleProductSelected(id: string) {
+    setSelectedProductIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    );
+    setBulkConfirmAction(null);
+  }
+
+  async function executeBulkStatus(nextStatus: "PUBLISHED" | "ARCHIVED") {
+    setFeedback(null);
+    setErrorMsg(null);
+    try {
+      for (const productId of selectedProductIds) {
+        if (nextStatus === "ARCHIVED") {
+          await apiRequest(`/api/v1/shops/${selectedShopId}/products/${productId}/archive`, {
+            method: "POST",
+            body: JSON.stringify({}),
+          });
+        } else {
+          await apiRequest(`/api/v1/shops/${selectedShopId}/products/${productId}`, {
+            method: "PATCH",
+            body: JSON.stringify({ status: "PUBLISHED" }),
+          });
+        }
+      }
+      setFeedback(`Updated ${selectedProductIds.length} product(s) to ${nextStatus}.`);
+      setSelectedProductIds([]);
+      setBulkConfirmAction(null);
+      await productsQuery.refetch();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Bulk product update failed");
+      setBulkConfirmAction(null);
     }
   }
 
@@ -297,12 +335,62 @@ export default function SellerCatalogPage() {
 
         <div className="space-y-6 lg:col-span-7">
           <Card className="space-y-4 p-6">
-            <h2 className="text-lg font-semibold text-[#1B2420]">Storefront Products</h2>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-lg font-semibold text-[#1B2420]">Storefront Products</h2>
+              {selectedProductIds.length > 0 ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-medium text-[#526059]">
+                    {selectedProductIds.length} selected
+                  </span>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => setBulkConfirmAction("PUBLISHED")}
+                  >
+                    Bulk Publish
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="danger"
+                    onClick={() => setBulkConfirmAction("ARCHIVED")}
+                  >
+                    Bulk Archive
+                  </Button>
+                </div>
+              ) : null}
+            </div>
+            {bulkConfirmAction ? (
+              <div
+                role="alertdialog"
+                aria-label="Confirm bulk product update"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#F1D59B] bg-[#FDF3DF] p-3 text-xs text-[#7D4B00]"
+              >
+                <span>
+                  Confirm updating <strong>{selectedProductIds.length}</strong> selected listing(s) to{" "}
+                  <strong>{bulkConfirmAction}</strong>?
+                </span>
+                <div className="flex gap-2">
+                  <Button size="sm" onClick={() => executeBulkStatus(bulkConfirmAction)}>
+                    Confirm {bulkConfirmAction}
+                  </Button>
+                  <Button size="sm" variant="ghost" onClick={() => setBulkConfirmAction(null)}>
+                    Cancel
+                  </Button>
+                </div>
+              </div>
+            ) : null}
             <div className="space-y-3">
               {(productsQuery.data?.products ?? []).map((prod) => (
                 <div key={prod.id} className="space-y-2 rounded-lg border border-[#E3DACB] p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-semibold text-[#1B2420]">{prod.title}</span>
+                    <label className="flex items-center gap-2 font-semibold text-[#1B2420]">
+                      <input
+                        type="checkbox"
+                        checked={selectedProductIds.includes(prod.id)}
+                        onChange={() => toggleProductSelected(prod.id)}
+                      />
+                      <span>{prod.title}</span>
+                    </label>
                     <Badge tone="brand">{prod.status}</Badge>
                   </div>
                   {prod.variants.map((v) => (

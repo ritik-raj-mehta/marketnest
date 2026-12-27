@@ -97,9 +97,9 @@ All seeded accounts share the local synthetic password **`MarketNestDemo!2026`**
 
 ## Part 3: Step-by-Step Website Guide by Role & Process
 
-### 3.0 Account Sign-In, Profile, Addresses, Sessions & Enabling TOTP MFA
-1. **Register or Sign In:** Visit `/auth/register` or `/auth/login` (`http://localhost:3000/auth/login`), enter email + password (`MarketNestDemo!2026`), and click **Sign in**.
-2. **Manage Delivery Addresses:** On `/account`, fill out Label, Full Name, Phone, Line 1, City, State, Postal Code, and submit **Save address**.
+### 3.0 Account Sign-In, Recovery, Addresses, Sessions & Enabling TOTP MFA
+1. **Register, Sign In or Reset Password:** Visit `/auth/register`, `/auth/login`, or click **Forgot password?** (`/auth/forgot-password` → `/auth/reset-password?token=...`), enter credentials (`MarketNestDemo!2026`), and submit. *(Remember: in hosted free-tier mode without verified domain email (`EMAIL_MODE=blocked`), outbound reset email delivery is disabled; locally in `dev_sink`, inspect `.local-mail/` for redacted test tokens.)*
+2. **Manage Delivery Addresses, Saved Wishlist & Support Disputes:** On `/account`, save/delete delivery addresses, inspect your **Saved Wishlist** (jump to saved products or remove items), and monitor **Support Disputes** opened on your orders.
 3. **Inspect / Revoke Active Sessions:** Scroll to **Active Sessions** on `/account` to inspect IP/User-Agent timestamps and click **Revoke** on any stale session (takes effect immediately via database session lookup).
 4. **Enable TOTP MFA (Required for Shop Owner & Platform Admin Actions):**
    - Go to `/account` → **Two-Factor Authentication (TOTP)**.
@@ -130,40 +130,42 @@ All seeded accounts share the local synthetic password **`MarketNestDemo!2026`**
      *(Orders ≥ ₹999 automatically receive ₹0 shipping; orders under ₹999 carry ₹79 shipping).*
    - Click **Create Reservation & Proceed**: Express reserves inventory inside a row-locked (`FOR UPDATE`) database transaction with a deterministic server-side expiry window and generates an idempotent `CheckoutAttempt`.
 5. **Sandbox Payment Outcomes (Inside `/checkout`):**
-   - **Simulator: Succeed:** Captures simulated payment, creates `ParentOrder` + per-seller `SellerOrder` allocations (verifying exact integer-paise sums), decrements stock via `InventoryMovement`, writes simulated commission/settlement entries, and clears your cart.
-   - **Simulator: Fail / Cancel:** Releases reserved inventory cleanly so stock immediately returns to shoppers.
+   - **Simulated Card/UPI Success:** Captures simulated payment, creates `ParentOrder` + per-seller `SellerOrder` allocations (verifying exact integer-paise sums), decrements stock via `InventoryMovement`, writes simulated commission/settlement entries, and clears your cart.
+   - **Simulated Failure (Releases Reservation):** Displays a clear decline banner on `/checkout`, frees reserved stock immediately so items stay purchasable, refreshes your `idempotencyKey`, and links to **View Failed Order**.
    - **Simulate Late Payment (After Expiry):** Demonstrates explicit post-expiry handling—if stock was claimed after reservation expiry, payment safely creates an exception & pending refund record instead of silently overselling.
    - **Cash on Delivery (Simulated COD):** Creates a `COD_PENDING` order that sellers can still pack/deliver cleanly.
-6. **Track Orders, Cancel, Request Return, Review & Open Dispute (`/orders` & `/orders/[id]`):**
+   - **Razorpay Test Mode (`PAYMENTS_MODE=razorpay_test`):** Launches the official Razorpay Test Checkout modal and verifies signatures + remote capture status via `/api/v1/payments/checkout/:attemptId/razorpay-verify` and `/reconcile`.
+6. **Track Orders, Cancel, Request Return, Write Review & Open Dispute (`/orders` & `/orders/[id]`):**
    - Visit `/orders`, click `MN-DEMO-1001` (or your new order).
    - **Cancel:** While a `SellerOrder` is `PENDING_FULFILMENT` or `PACKED`, click **Cancel Seller Order** to trigger partial/seller-scoped refund + inventory release.
    - **Request Return:** On a `DELIVERED` order (like `MN-DEMO-1001`), click **Request Return** on any line item.
-   - **Verified Purchase Review:** On a `DELIVERED` order item, click **Leave Review** (unverified accounts or undelivered orders are rejected by Express).
-   - **Open Support Dispute:** Scroll to **Need help? Open Support Dispute**, enter a subject + details, and click **Submit Support Dispute**.
+   - **Verified Purchase Review:** On a `DELIVERED` order item, click **Leave Review**, choose a 1–5 star rating, enter headline & feedback, and publish (unverified accounts or undelivered orders are rejected by Express).
+   - **Open Support Dispute:** Inspect existing order disputes or fill out **Need help? Open Support Dispute** (`Submit Support Dispute`).
 7. **Notifications Inbox (`/notifications`):**
    - Click **Inbox** (bell icon) in the top header to read order, moderation, and support notifications and mark individual items or all items as read.
 
 ---
 
 ### 3.2 Shop Owner Role (`seller.brass@marketnest.demo` / New Applicant)
-1. **Onboarding & Seller Subscriptions (`/seller`):**
+1. **Onboarding, Subscriptions & Storefront Branding (`/seller`):**
    - *(New Sellers)* Visit `/seller` and submit a **Seller Application** (shop name, slug, summary). Log in as Moderator/Super Admin on `/admin` to approve it!
-   - First **enable TOTP MFA on `/account`** (see Section 3.0).
-   - Return to `/seller`: select your storefront (`Jaipur Brass & Teak Atelier`), inspect current plan limits (`Starter Demo` ₹0, `Artisan Growth` ₹999/mo, `Studio Scale` ₹2,499/mo), and click **Simulate Test Payment** or **Simulate Failed Payment** to observe entitlement state changes (`ACTIVE` vs `PAST_DUE` / restricted new selling without erasing historical data).
-2. **Catalogue & Inventory Ledger (`/seller/catalog`):**
+   - First **enable TOTP MFA on `/account`** (see Section 3.0). Notice navigation buttons across `/seller` are permission-aware to match your role.
+   - Select your storefront (`Jaipur Brass & Teak Atelier`), inspect current plan limits, and click **Simulate Test Payment** or **Simulate Failed Payment**.
+   - Scroll to **Storefront Branding & Settings** to customize display name, support email, bio/tagline, and banner image (`/stores/[slug]`).
+2. **Catalogue, Bulk Actions & Inventory Ledger (`/seller/catalog`):**
    - Click **Catalogue & Stock** from `/seller`.
    - Create a new product with title, slug, category, seed image selection (from committed `/seed-media/*.png`), initial SKU, INR price, and initial stock.
-   - Adjust variant stock up/down (`+` / `-` reason notes) and inspect the immutable **Inventory Movements** ledger below.
-3. **Shop Staff, Custom Roles & Ownership Transfer (`/seller/team`):**
+   - Select checkboxes across products to run **Bulk Publish** or **Bulk Archive** (with explicit confirmation), adjust variant stock (`+1` / `-1`), and inspect the **Immutable Inventory Ledger**.
+3. **Shop Staff, Custom Roles, Role Updates & Ownership Transfer (`/seller/team`):**
    - Click **Staff & Roles**.
    - **Custom Role Creation:** Create a custom role choosing from the 16 explicit shop capabilities (`orders.read`, `orders.fulfil`, `refunds.request`, etc.) and optional refund cap. Express blocks granting any capability you do not possess!
-   - **Invite & Manage Staff:** Invite a registered user email into your shop, copy the invitation token, have the staff user paste it under **Accept Shop Staff Invitation** on `/account`, then inspect/update/revoke their membership on `/seller/team` (revocation takes effect on the very next HTTP request!).
-   - **Storefront Ownership Transfer & Audit:** View the **Shop Audit Log** or safely transfer shop ownership (blocked if trying to remove the final owner without transferring).
-4. **Fulfilment, Simulated Shipments, Returns & Settlements CSV (`/seller/orders`):**
+   - **Invite, Reassign & Revoke Staff:** Invite a registered user email into your shop, have them accept on `/account`, change any non-owner staff member's role via the inline role selector, or click **Revoke** (takes effect immediately on the next request!).
+   - **Storefront Ownership Transfer & Audit:** View the **Recent Shop Audit Events** or transfer shop ownership cleanly (blocked if attempting to remove the final owner).
+4. **Fulfilment, Simulated Shipments, Returns, Sandbox Refunds & Settlements CSV (`/seller/orders`):**
    - Click **Orders & Returns**.
    - Advance newly paid orders step-by-step: **Mark Packed → Ship (with simulated tracking) → Mark Delivered**. Invalid state jumps return `409`.
-   - Review pending **Return Requests** (`APPROVE` restocks inventory into `InventoryMovement` and records a refund entry; `REJECT` leaves stock unchanged).
-   - Review **Simulated Settlements & Commission** totals (`accruedMinor`, `settledSimulatedMinor`, `commissionNetMinor`) and click **Download CSV** (`/api/v1/shops/:shopId/reports/settlements.csv`) — spreadsheets are protected from formula injection (`'=` prefixing).
+   - Click **Issue Sandbox Refund** (when holding `refunds.approve`) or review customer **Return Requests** (`Approve & Refund` restocks inventory into `InventoryMovement` and records a refund entry; `Reject` leaves stock unchanged).
+   - Review **Simulated Settlements & Commission** totals (`accruedMinor`, `settledSimulatedMinor`, `commissionNetMinor`) and click **Export CSV** (`/api/v1/shops/:shopId/reports/settlements.csv`) — spreadsheets are protected from formula injection (`'=` prefixing).
 
 ---
 
@@ -195,5 +197,8 @@ All seeded accounts share the local synthetic password **`MarketNestDemo!2026`**
 1. Sign in as `admin@marketnest.demo`, enable **TOTP MFA** on `/account`, and open **Platform Admin** (`/admin`).
 2. You see every tiered governance section in one console:
    - **Platform Reports (`SUPER_ADMIN` only):** Demo GMV, Paid Orders count, Active Shops, Live Listings, Open Disputes, and Simulated Commission telemetry.
-   - **Seller Subscription Plans (`SUPER_ADMIN` only):** View configured plans and limits.
+   - **Seller Subscription Plans (`SUPER_ADMIN` only):** View configured plans and create or update plan tiers (`code`, INR monthly price, commission bps, product/seat limits) via the inline **Save Plan** form.
    - All **Moderation**, **Support Disputes**, **Diagnostics**, and complete **Platform Audit Trail** tables.
+
+### 3.7 Machine-Readable API Contract
+- Visit `/api/v1/public/openapi.json` (served by Express and proxied cleanly at `http://localhost:3005/api/v1/public/openapi.json`) for the OpenAPI 3.1 contract specification.

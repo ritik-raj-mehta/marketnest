@@ -48,11 +48,34 @@ export default function OrderDetailPage() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [disputeSubject, setDisputeSubject] = useState("");
   const [disputeBody, setDisputeBody] = useState("");
+  const [reviewDraft, setReviewDraft] = useState<{
+    sellerOrderId: string;
+    productId: string;
+    productTitle: string;
+    rating: number;
+    title: string;
+    body: string;
+  } | null>(null);
 
   const detailQuery = useQuery({
     queryKey: ["orders", params.id],
     enabled: Boolean(identity && params.id),
     queryFn: () => apiRequest<OrderDetailResponse>(`/api/v1/orders/${params.id}`),
+  });
+
+  const disputesQuery = useQuery({
+    queryKey: ["disputes", "mine"],
+    enabled: Boolean(identity),
+    queryFn: () =>
+      apiRequest<{
+        disputes: Array<{
+          id: string;
+          parentOrderId: string;
+          subject: string;
+          status: string;
+          resolutionNotes: string | null;
+        }>;
+      }>("/api/v1/disputes/mine"),
   });
 
   if (!identity) {
@@ -131,24 +154,28 @@ export default function OrderDetailPage() {
       setDisputeSubject("");
       setDisputeBody("");
       setFeedback("Support dispute opened. Our support team will reply via your notifications inbox.");
+      await disputesQuery.refetch();
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Could not open support dispute");
     }
   }
 
-  async function handleQuickReview(sellerOrderId: string, productId: string) {
+  async function handleSubmitReview(e: React.FormEvent) {
+    e.preventDefault();
+    if (!reviewDraft) return;
     setFeedback(null);
     setErrorMsg(null);
     try {
-      await apiRequest(`/api/v1/orders/seller-orders/${sellerOrderId}/reviews`, {
+      await apiRequest(`/api/v1/orders/seller-orders/${reviewDraft.sellerOrderId}/reviews`, {
         method: "POST",
         body: JSON.stringify({
-          productId,
-          rating: 5,
-          title: "Verified buyer feedback",
-          body: "Received as described in the MarketNest craft demonstration.",
+          productId: reviewDraft.productId,
+          rating: reviewDraft.rating,
+          title: reviewDraft.title,
+          body: reviewDraft.body,
         }),
       });
+      setReviewDraft(null);
       setFeedback("Verified purchase review published.");
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Could not submit review");
@@ -237,7 +264,16 @@ export default function OrderDetailPage() {
                       <Button
                         size="sm"
                         variant="ghost"
-                        onClick={() => handleQuickReview(so.id, line.productId)}
+                        onClick={() =>
+                          setReviewDraft({
+                            sellerOrderId: so.id,
+                            productId: line.productId,
+                            productTitle: line.productTitleSnapshot,
+                            rating: 5,
+                            title: "",
+                            body: "",
+                          })
+                        }
                       >
                         Leave Review
                       </Button>
@@ -279,8 +315,99 @@ export default function OrderDetailPage() {
         </Card>
       ) : null}
 
+      {reviewDraft ? (
+        <Card className="space-y-3 border-[#163A32] p-6">
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-semibold text-[#163A32]">
+              Write Verified Review: {reviewDraft.productTitle}
+            </h2>
+            <Button size="sm" variant="ghost" onClick={() => setReviewDraft(null)}>
+              Close
+            </Button>
+          </div>
+          <form onSubmit={handleSubmitReview} className="space-y-3">
+            <div>
+              <label htmlFor="rev-rating" className="block text-xs font-medium text-[#1B2420]">
+                Rating (1 to 5 stars)
+              </label>
+              <select
+                id="rev-rating"
+                value={reviewDraft.rating}
+                onChange={(e) =>
+                  setReviewDraft((prev) => (prev ? { ...prev, rating: Number(e.target.value) } : null))
+                }
+                className="mt-1 min-h-11 rounded-lg border border-[#D4CBB9] bg-white px-3 text-sm"
+              >
+                <option value={5}>5 — Excellent craft</option>
+                <option value={4}>4 — Good</option>
+                <option value={3}>3 — Average</option>
+                <option value={2}>2 — Below expectations</option>
+                <option value={1}>1 — Poor</option>
+              </select>
+            </div>
+            <div>
+              <label htmlFor="rev-title" className="block text-xs font-medium text-[#1B2420]">
+                Headline
+              </label>
+              <input
+                id="rev-title"
+                type="text"
+                required
+                minLength={3}
+                maxLength={120}
+                value={reviewDraft.title}
+                onChange={(e) =>
+                  setReviewDraft((prev) => (prev ? { ...prev, title: e.target.value } : null))
+                }
+                placeholder="Clean casting & accurate weight"
+                className="mt-1 min-h-11 w-full rounded-lg border border-[#D4CBB9] bg-white px-3 text-sm"
+              />
+            </div>
+            <div>
+              <label htmlFor="rev-body" className="block text-xs font-medium text-[#1B2420]">
+                Review details
+              </label>
+              <textarea
+                id="rev-body"
+                required
+                minLength={10}
+                maxLength={2000}
+                rows={3}
+                value={reviewDraft.body}
+                onChange={(e) =>
+                  setReviewDraft((prev) => (prev ? { ...prev, body: e.target.value } : null))
+                }
+                placeholder="Share craftsmanship or packaging feedback..."
+                className="mt-1 w-full rounded-lg border border-[#D4CBB9] bg-white p-3 text-sm"
+              />
+            </div>
+            <Button type="submit" size="sm">
+              Publish Verified Review
+            </Button>
+          </form>
+        </Card>
+      ) : null}
+
       <Card className="space-y-3 p-6">
         <h2 className="text-base font-semibold text-[#1B2420]">Need help? Open Support Dispute</h2>
+        {(disputesQuery.data?.disputes ?? []).filter((d) => d.parentOrderId === order.id).length >
+        0 ? (
+          <div className="space-y-2 border-b border-[#E3DACB] pb-3">
+            {(disputesQuery.data?.disputes ?? [])
+              .filter((d) => d.parentOrderId === order.id)
+              .map((d) => (
+                <div key={d.id} className="rounded-lg border border-[#E3DACB] bg-[#FAF7F2] p-3 text-xs">
+                  <div className="flex items-center justify-between font-medium">
+                    <span>{d.subject}</span>
+                    <Badge tone={d.status === "RESOLVED" ? "success" : "warning"}>{d.status}</Badge>
+                  </div>
+                  {d.resolutionNotes ? (
+                    <p className="mt-1 text-[#47544D]">Support note: {d.resolutionNotes}</p>
+                  ) : null}
+                </div>
+              ))}
+          </div>
+        ) : null}
         <form onSubmit={handleSubmitDispute} className="space-y-3">
           <div>
             <label htmlFor="dispute-subject" className="block text-xs font-medium text-[#1B2420]">

@@ -115,6 +115,13 @@ export default function AdminDashboardPage() {
   const { identity, isLoading } = useIdentity();
   const [feedback, setFeedback] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [planCode, setPlanCode] = useState("");
+  const [planName, setPlanName] = useState("");
+  const [planDesc, setPlanDesc] = useState("");
+  const [planPriceInr, setPlanPriceInr] = useState("1499");
+  const [planMaxProducts, setPlanMaxProducts] = useState("100");
+  const [planMaxSeats, setPlanMaxSeats] = useState("10");
+  const [planCommissionBps, setPlanCommissionBps] = useState("500");
 
   const role = identity?.user.platformRole ?? "USER";
   const mfaReady = Boolean(identity?.user.twoFactorEnabled);
@@ -286,6 +293,34 @@ export default function AdminDashboardPage() {
       await Promise.all([diagnosticsQuery.refetch(), auditQuery.refetch()]);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Failed to requeue job");
+    }
+  }
+
+  async function handleUpsertPlan(e: React.FormEvent) {
+    e.preventDefault();
+    setFeedback(null);
+    setErrorMsg(null);
+    try {
+      await apiRequest("/api/v1/admin/plans", {
+        method: "POST",
+        body: JSON.stringify({
+          code: planCode.trim(),
+          name: planName.trim(),
+          description: planDesc.trim(),
+          monthlyPriceMinor: Math.round(Number(planPriceInr) * 100),
+          maxActiveProducts: Number(planMaxProducts),
+          maxStaffSeats: Number(planMaxSeats),
+          commissionBps: Number(planCommissionBps),
+          isActive: true,
+        }),
+      });
+      setPlanCode("");
+      setPlanName("");
+      setPlanDesc("");
+      setFeedback("Seller subscription plan saved and audited.");
+      await Promise.all([plansQuery.refetch(), auditQuery.refetch()]);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Failed to save plan");
     }
   }
 
@@ -508,6 +543,79 @@ export default function AdminDashboardPage() {
               </div>
             ))}
           </div>
+
+          <form onSubmit={handleUpsertPlan} className="grid gap-3 border-t border-[#E3DACB] pt-4 sm:grid-cols-4">
+            <input
+              aria-label="Plan code"
+              required
+              value={planCode}
+              onChange={(e) => setPlanCode(e.target.value)}
+              placeholder="code (e.g. craft-pro)"
+              className="min-h-11 rounded-lg border border-[#D4CBB9] bg-white px-3 text-sm"
+            />
+            <input
+              aria-label="Plan name"
+              required
+              value={planName}
+              onChange={(e) => setPlanName(e.target.value)}
+              placeholder="Display name"
+              className="min-h-11 rounded-lg border border-[#D4CBB9] bg-white px-3 text-sm"
+            />
+            <input
+              aria-label="Monthly price INR"
+              type="number"
+              required
+              min={0}
+              value={planPriceInr}
+              onChange={(e) => setPlanPriceInr(e.target.value)}
+              placeholder="Monthly INR"
+              className="min-h-11 rounded-lg border border-[#D4CBB9] bg-white px-3 text-sm"
+            />
+            <input
+              aria-label="Commission bps"
+              type="number"
+              required
+              min={0}
+              max={5000}
+              value={planCommissionBps}
+              onChange={(e) => setPlanCommissionBps(e.target.value)}
+              placeholder="Fee bps (e.g. 500 = 5%)"
+              className="min-h-11 rounded-lg border border-[#D4CBB9] bg-white px-3 text-sm"
+            />
+            <input
+              aria-label="Plan description"
+              required
+              value={planDesc}
+              onChange={(e) => setPlanDesc(e.target.value)}
+              placeholder="Plan summary for sellers..."
+              className="min-h-11 rounded-lg border border-[#D4CBB9] bg-white px-3 text-sm sm:col-span-2"
+            />
+            <input
+              aria-label="Max products"
+              type="number"
+              required
+              min={1}
+              value={planMaxProducts}
+              onChange={(e) => setPlanMaxProducts(e.target.value)}
+              placeholder="Max products"
+              className="min-h-11 rounded-lg border border-[#D4CBB9] bg-white px-3 text-sm"
+            />
+            <div className="flex gap-2">
+              <input
+                aria-label="Max seats"
+                type="number"
+                required
+                min={1}
+                value={planMaxSeats}
+                onChange={(e) => setPlanMaxSeats(e.target.value)}
+                placeholder="Max seats"
+                className="min-h-11 w-24 rounded-lg border border-[#D4CBB9] bg-white px-3 text-sm"
+              />
+              <Button type="submit" size="sm">
+                Save Plan
+              </Button>
+            </div>
+          </form>
         </Card>
       ) : null}
 

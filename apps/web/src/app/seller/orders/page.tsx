@@ -43,6 +43,10 @@ export default function SellerOrdersPage() {
   const [feedback, setFeedback] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  const activeMembership =
+    identity?.memberships.find((m) => m.shop.id === selectedShopId) ?? identity?.memberships[0];
+  const canApproveRefunds = activeMembership?.permissions.includes("refunds.approve") ?? false;
+
   useEffect(() => {
     if (!selectedShopId && identity?.memberships.length) {
       setSelectedShopId(identity.memberships[0]!.shop.id);
@@ -127,6 +131,26 @@ export default function SellerOrdersPage() {
       await settlementsQuery.refetch();
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Failed to review return");
+    }
+  }
+
+  async function issueSellerRefund(sellerOrderId: string, maxMinor: number) {
+    setFeedback(null);
+    setErrorMsg(null);
+    try {
+      await apiRequest(`/api/v1/shops/${selectedShopId}/orders/${sellerOrderId}/refund`, {
+        method: "POST",
+        body: JSON.stringify({
+          amountMinor: maxMinor,
+          reason: "Seller-approved order adjustment / sandbox refund",
+          idempotencyKey: `sref-${sellerOrderId}-${Date.now()}`,
+        }),
+      });
+      setFeedback("Sandbox refund processed via order adjustment ledger.");
+      await ordersQuery.refetch();
+      await settlementsQuery.refetch();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Refund failed");
     }
   }
 
@@ -228,6 +252,17 @@ export default function SellerOrdersPage() {
                     {so.fulfilmentStatus === "SHIPPED" ? (
                       <Button size="sm" onClick={() => advanceFulfilment(so.id, "DELIVERED")}>
                         Mark Delivered
+                      </Button>
+                    ) : null}
+                    {canApproveRefunds &&
+                    so.refundStatus === "NONE" &&
+                    so.fulfilmentStatus !== "PENDING_PAYMENT" ? (
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => issueSellerRefund(so.id, so.totalMinor)}
+                      >
+                        Issue Sandbox Refund
                       </Button>
                     ) : null}
                   </div>

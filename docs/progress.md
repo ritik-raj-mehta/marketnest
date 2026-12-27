@@ -136,3 +136,15 @@
   - `npm run perf:check` -> **FTS `EXPLAIN ANALYZE` 2.611ms, latency `p50` 6.36–44.61ms (`0` failures)**
   - `npm run backup:drill` -> **42/42 tables, 1499 rows restored with `0` mismatches**
 - **Next:** Optional owner-verified zero-card free-tier deployment (`docs/cost-controls.md`, `docs/deployment.md`).
+
+## 2026-12-27 — Gap-Closure Audit & End-to-End Browser Workflow Completion
+- **Intent:** Audit all prompt requirements line by line and complete OpenAPI 3.1 contract + `/api/v1/public/openapi.json`, `/auth/forgot-password` & `/auth/reset-password` UI, Saved Wishlist & Support Disputes views on `/account`, inline 1–5 star verified review editor on `/orders/[id]`, itemized checkout breakdown + Razorpay Test Mode browser checkout + clean `402` failure UX & `idempotencyKey` refresh, permission-aware Seller Studio navigation + Storefront Branding Settings, Bulk Publish/Archive with confirmation on `/seller/catalog`, staff role assignment dropdown on `/seller/team`, seller sandbox refunds on `/seller/orders`, Admin Seller Plan CRUD form on `/admin`, `503` unavailable-API alert on `/notifications`, and full multi-role Playwright E2E coverage (`full-marketplace-workflows.spec.ts`).
+- **Checks / Results (Complete 8-Stage Verification Pass):**
+  - `npm run typecheck && npm run build` -> **0 errors (18 App Router routes, Express API, contracts)**
+  - `npm run test:unit` -> **15/15 contracts (`openapi.test.ts` incl.) + 3/3 web passed**
+  - `npm run test:api` -> **12 test files, 21/21 PostgreSQL integration & security tests passed**
+  - `npm run test:e2e:fullstack` -> **19 passed, 1 skipped (incl. full end-to-end onboarding -> admin approval -> MFA -> billing -> product/bulk -> staff roles -> checkout failure/success -> fulfilment -> return -> refund -> review -> dispute -> notifications -> 503 UX)**
+  - `npm run audit:bundles` -> **30 JS chunks (887.2 KiB raw), 1 CSS chunk (21.0 KiB raw), 0 secret leaks**
+  - `npm run perf:check` -> **FTS `EXPLAIN ANALYZE` 0.240ms, latency `p50` 7.88–58.99ms (`0` failures)**
+  - `npm run backup:drill` -> **42/42 tables, 2203 rows restored with `0` mismatches**
+- **Next:** Optional owner-verified zero-card free-tier deployment (`docs/cost-controls.md`, `docs/deployment.md`).

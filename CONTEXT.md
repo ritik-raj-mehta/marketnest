@@ -1,6 +1,6 @@
 # CONTEXT.md — MarketNest AI Handover
 
-- **Last Updated:** 2026-12-25
+- **Last Updated:** 2026-12-27
 - **Project Location:** `E:\projects dev\marketnest`
 
 ## 1. Project Objective & Scope
@@ -102,14 +102,14 @@ Build **MarketNest**, a multi-vendor e-commerce marketplace with individual sell
 - Hosted Vercel / Render / Neon deployments not yet provisioned (Phase 3 verification).
 
 ## 11. Last Tests Executed & Actual Results
-- **2026-12-25 (`npm run typecheck && npm run build && npm run test:unit && npm run test:api && npm run test:e2e:fullstack && npm run audit:bundles && npm run perf:check && npm run backup:drill`):**
-  - `typecheck` & `build`: `0` errors (`contracts`, `api`, `web` 16 App Router routes built)
-  - `test:unit`: `14/14` contracts + `3/3` web component/proxy tests passed
+- **2026-12-27 (`npm run typecheck && npm run build && npm run test:unit && npm run test:api && npm run test:e2e:fullstack && npm run audit:bundles && npm run perf:check && npm run backup:drill`):**
+  - `typecheck` & `build`: `0` errors (`@marketnest/contracts`, `@marketnest/api`, `@marketnest/web` 18 App Router routes incl. `/auth/forgot-password` & `/auth/reset-password`)
+  - `test:unit`: `15/15` contracts (`5` files incl. `openapi.test.ts`) + `3/3` web component/proxy tests (`2` files) passed
   - `test:api`: `12` test files, `21/21` PostgreSQL integration & security regression tests passed
-  - `test:e2e:fullstack`: `18/18` Playwright desktop + mobile browser checks passed
-  - `audit:bundles`: `28` JS chunks (`863.1 KiB` raw), `1` CSS chunk (`20.7 KiB` raw), `0` leaked secret patterns
-  - `perf:check`: FTS `EXPLAIN ANALYZE` execution `2.611 ms`; `n=40, c=5` latency `p50` `6.36–44.61 ms` (`0` failures)
-  - `backup:drill`: `377.8 KiB` snapshot across `42` tables restored into isolated `marketnest_restore_verify` (`1499` rows matched, `0` mismatches)
+  - `test:e2e:fullstack`: `19` passed, `1` mobile-duplicate skipped (`full-marketplace-workflows.spec.ts`, `responsive-a11y.spec.ts`, `auth-flow.spec.ts`, `proxy-proof.spec.ts`, `smoke.spec.ts`)
+  - `audit:bundles`: `30` JS chunks (`887.2 KiB` raw), `1` CSS chunk (`21.0 KiB` raw), `0` leaked secret patterns
+  - `perf:check`: FTS `EXPLAIN ANALYZE` execution `0.240 ms`; `n=40, c=5` latency `p50` `7.88–58.99 ms` (`0` failures)
+  - `backup:drill`: `572.4 KiB` snapshot across `42` tables restored into isolated `marketnest_restore_verify` (`2203` rows matched, `0` mismatches)
   - `seed:demo`: Seeded `jaipur-brass-atelier`, `kochi-handloom-house`, `5` craft products (`7` variants), `1` pending application, delivered demo order `MN-DEMO-1001`, and `8` role accounts in local `marketnest_dev`
 
 ## 12. Known Failures & Blockers
@@ -118,10 +118,10 @@ Build **MarketNest**, a multi-vendor e-commerce marketplace with individual sell
 - **Hosted Object Storage (`STORAGE_MODE=seed_only`):** Deployed ephemeral instances disable user uploads cleanly and render committed seed PNGs cleanly (`local_dev` uploads supported on localhost).
 
 ## 13. Git Commits & Push Status
-- **Previous commits:** `4199815` (Phase 14 security regression, restore drill & launch docs), `0490a47`, `191da84`, `a5ebf6e`, `24856c0`, `8b4242b`, `8187460`, `82904af`, `efe9101`, `f94d98e`, `70dfadd`, `6b9fe7f`, `2adecc3`, `c8bbd70`, `75812ba`, `04dca41`, `21cb7ac`, `ebf6a3b`, `603e12f`, `4b6012e`.
-- **Current commit:** This commit (Phase 15 demo seeder, live screenshots, VS Code setup/all-role user manual, README architecture/CV bullets & final verification).
+- **Previous commits:** `72a6c50` (native tsc + node watch dev runner), `fece0dc` (Phase 15 initial handover), `4199815`, `0490a47`, `191da84`, `a5ebf6e`, `24856c0`, `8b4242b`, `8187460`, `82904af`, `efe9101`, `f94d98e`, `70dfadd`, `6b9fe7f`, `2adecc3`, `c8bbd70`, `75812ba`, `04dca41`, `21cb7ac`, `ebf6a3b`, `603e12f`, `4b6012e`.
+- **Current commit:** This commit (final prompt-gap completion: OpenAPI 3.1 contract/endpoint, recovery UI, wishlist & disputes UI, custom review form, checkout Razorpay Test modal + `402` handling, seller permission-aware nav/branding/bulk actions/refunds, admin plan CRUD, and complete end-to-end Playwright workflow test).
 - **Push status:** Ready to push to `https://github.com/ritik-raj-mehta/marketnest.git` (`main`).
-- **Uncommitted work:** None after Phase 15 commit.
+- **Uncommitted work:** None after this commit.
 
 ## 14. Detailed Project Documents
 - [docs/local-run-and-user-guide.md](docs/local-run-and-user-guide.md)

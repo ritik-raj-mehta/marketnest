@@ -48,6 +48,10 @@ export default function SellerStudioPage() {
   const [proposedName, setProposedName] = useState("");
   const [proposedSlug, setProposedSlug] = useState("");
   const [businessSummary, setBusinessSummary] = useState("");
+  const [brandName, setBrandName] = useState("");
+  const [brandDescription, setBrandDescription] = useState("");
+  const [brandEmail, setBrandEmail] = useState("");
+  const [brandBannerUrl, setBrandBannerUrl] = useState("/seed-media/store-banner-craft.png");
   const [feedback, setFeedback] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -103,6 +107,32 @@ export default function SellerStudioPage() {
     );
   }
 
+  const activeMembership =
+    identity.memberships.find((m) => m.shop.id === selectedShopId) ?? identity.memberships[0];
+  const activePerms = new Set(activeMembership?.permissions ?? []);
+
+  async function handleSaveBranding(e: React.FormEvent) {
+    e.preventDefault();
+    if (!selectedShopId) return;
+    setFeedback(null);
+    setErrorMsg(null);
+    try {
+      await apiRequest(`/api/v1/shops/${selectedShopId}/settings`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          ...(brandName.trim() ? { name: brandName.trim() } : {}),
+          ...(brandDescription.trim() ? { description: brandDescription.trim() } : {}),
+          ...(brandEmail.trim() ? { supportEmail: brandEmail.trim() } : {}),
+          ...(brandBannerUrl.trim() ? { bannerUrl: brandBannerUrl.trim() } : {}),
+        }),
+      });
+      setFeedback("Storefront branding settings saved cleanly.");
+      await Promise.all([subQuery.refetch(), refetch()]);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Failed to save storefront settings");
+    }
+  }
+
   async function handleSubmitApplication(e: React.FormEvent) {
     e.preventDefault();
     setFeedback(null);
@@ -142,7 +172,13 @@ export default function SellerStudioPage() {
       await subQuery.refetch();
       await refetch();
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : "Subscription checkout failed");
+      const msg = err instanceof Error ? err.message : "Subscription checkout failed";
+      if (outcome === "FAIL" && msg.includes("402")) {
+        setErrorMsg("Simulated subscription payment declined cleanly. Storefront remains unactivated until payment succeeds.");
+        await subQuery.refetch();
+        return;
+      }
+      setErrorMsg(msg);
     }
   }
 
@@ -153,25 +189,37 @@ export default function SellerStudioPage() {
           <Badge tone="accent">Demo — no real payments or real KYC</Badge>
           <h1 className="mt-1 text-2xl font-semibold text-[#163A32]">Seller Studio</h1>
         </div>
-        {identity.memberships.length > 0 ? (
+        {activeMembership ? (
           <div className="flex flex-wrap gap-2">
+            {activePerms.has("products.read") ? (
+              <Link
+                href="/seller/catalog"
+                className="inline-flex min-h-11 items-center rounded-lg bg-[#163A32] px-4 text-sm font-medium text-white hover:bg-[#0F2A24]"
+              >
+                Catalogue &amp; Stock
+              </Link>
+            ) : null}
+            {activePerms.has("orders.read") ? (
+              <Link
+                href="/seller/orders"
+                className="inline-flex min-h-11 items-center rounded-lg border border-[#D4CBB9] bg-white px-4 text-sm font-medium text-[#1B2420] hover:bg-[#F2ECE1]"
+              >
+                Orders &amp; Returns
+              </Link>
+            ) : null}
+            {activePerms.has("staff.invite") || activePerms.has("staff.manage") ? (
+              <Link
+                href="/seller/team"
+                className="inline-flex min-h-11 items-center rounded-lg border border-[#D4CBB9] bg-white px-4 text-sm font-medium text-[#1B2420] hover:bg-[#F2ECE1]"
+              >
+                Staff &amp; Roles
+              </Link>
+            ) : null}
             <Link
-              href="/seller/catalog"
-              className="inline-flex min-h-11 items-center rounded-lg bg-[#163A32] px-4 text-sm font-medium text-white hover:bg-[#0F2A24]"
+              href={`/stores/${activeMembership.shop.slug}`}
+              className="inline-flex min-h-11 items-center rounded-lg border border-[#D4CBB9] bg-white px-4 text-sm font-medium text-[#163A32] hover:bg-[#F2ECE1]"
             >
-              Catalogue &amp; Stock
-            </Link>
-            <Link
-              href="/seller/orders"
-              className="inline-flex min-h-11 items-center rounded-lg border border-[#D4CBB9] bg-white px-4 text-sm font-medium text-[#1B2420] hover:bg-[#F2ECE1]"
-            >
-              Orders &amp; Returns
-            </Link>
-            <Link
-              href="/seller/team"
-              className="inline-flex min-h-11 items-center rounded-lg border border-[#D4CBB9] bg-white px-4 text-sm font-medium text-[#1B2420] hover:bg-[#F2ECE1]"
-            >
-              Staff &amp; Roles
+              View Storefront
             </Link>
           </div>
         ) : null}
@@ -286,6 +334,55 @@ export default function SellerStudioPage() {
               </Card>
             ))}
           </div>
+        </Card>
+      ) : null}
+
+      {activeMembership && activePerms.has("shop.settings.manage") ? (
+        <Card className="space-y-4 p-6">
+          <div>
+            <h2 className="text-lg font-semibold text-[#1B2420]">Storefront Branding &amp; Settings</h2>
+            <p className="text-xs text-[#526059]">
+              Customize storefront name, story, support email, and banner for{" "}
+              <code>/stores/{activeMembership.shop.slug}</code> (requires TOTP MFA).
+            </p>
+          </div>
+          <form onSubmit={handleSaveBranding} className="grid gap-3 sm:grid-cols-2">
+            <FormField
+              id="brand-name"
+              label="Storefront display name"
+              value={brandName}
+              onChange={(e) => setBrandName(e.target.value)}
+              placeholder={activeMembership.shop.name}
+            />
+            <FormField
+              id="brand-email"
+              label="Public support email"
+              type="email"
+              value={brandEmail}
+              onChange={(e) => setBrandEmail(e.target.value)}
+              placeholder="studio@marketnest.demo"
+            />
+            <div className="sm:col-span-2">
+              <FormField
+                id="brand-desc"
+                label="Storefront bio / tagline"
+                value={brandDescription}
+                onChange={(e) => setBrandDescription(e.target.value)}
+                placeholder="Describe your craft studio and heritage techniques..."
+              />
+            </div>
+            <FormField
+              id="brand-banner"
+              label="Banner image path"
+              value={brandBannerUrl}
+              onChange={(e) => setBrandBannerUrl(e.target.value)}
+            />
+            <div className="flex items-end">
+              <Button type="submit" size="sm">
+                Save Storefront Branding
+              </Button>
+            </div>
+          </form>
         </Card>
       ) : null}
 

@@ -130,6 +130,14 @@ export default function LoginPage() {
             <Button type="submit" disabled={isSubmitting} className="w-full">
               {isSubmitting ? "Signing in..." : "Sign in"}
             </Button>
+            <div className="text-right">
+              <Link
+                href="/auth/forgot-password"
+                className="text-xs font-medium text-[#163A32] hover:underline"
+              >
+                Forgot password?
+              </Link>
+            </div>
           </form>
         ) : (
           <form onSubmit={handleVerifyTotp} className="space-y-4">
