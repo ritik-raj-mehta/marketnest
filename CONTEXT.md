@@ -99,7 +99,8 @@ Build **MarketNest**, a multi-vendor e-commerce marketplace with individual sell
 
 ## 10. Verified Deployed Resources & URLs
 - **GitHub Remote:** `https://github.com/ritik-raj-mehta/marketnest.git`
-- Hosted Vercel / Render / Neon deployments not yet provisioned (Phase 3 verification).
+- **Vercel Hobby Frontend (`READY`, verified 2026-12-29):** `https://marketnest-eta.vercel.app` (`prj_kDKf9D7nlb7UJ1guov5qURrR6AeG`, team `rajmehta9835-5523` / `team_cioCxtdbZcsP2x65lufAVgvV`, deployment `dpl_dvzXRb2afU3g3P2TRcnGne6TiuMV`, commit `0b87b2a`, Node `22.x`, `outputDirectory: apps/web/.next`, `excessBillingEnabled: false`).
+- **Render Free API & Neon Free PostgreSQL:** Not yet provisioned (pending owner verification of Render cardless Free workspace and Neon Free project count). Once provisioned, set `API_URL` on Vercel (`marketnest`) to connect the BFF proxy.
 
 ## 11. Last Tests Executed & Actual Results
 - **2026-12-27 (Verified across clean runs after final edits):**
@@ -113,13 +114,13 @@ Build **MarketNest**, a multi-vendor e-commerce marketplace with individual sell
   - `npm run seed:demo`: Seeded `jaipur-brass-atelier`, `kochi-handloom-house`, `5` craft products (`7` variants), `1` pending application, delivered demo order `MN-DEMO-1001`, and `8` role accounts in local `marketnest_dev` (clean exit `0`)
 
 ## 12. Known Failures & Blockers
-- **External Free-Tier Provisioning Gate (Phase 3):** `vercel`, `render`, and `neonctl` CLIs and authenticated accounts are not present locally, so actual account/workspace billing status (specifically confirming no credit card on Render) cannot be verified. Per zero-spend controls, external resources were not provisioned; deploy-ready manifests (`render.yaml`, `vercel.json`) remain prepared.
+- **Render Free & Neon Free Provisioning Gate (Phase 3):** Vercel Hobby is now verified and deployed (`https://marketnest-eta.vercel.app`), while `render` and `neonctl` CLIs/accounts remain unavailable locally (and Chrome remote debugging was unavailable to inspect cardless Render billing status). Per zero-spend controls, Render and Neon were not provisioned; `API_URL` on Vercel remains unset (so proxied `/api/*` endpoints safely return `503 SERVICE_UNAVAILABLE` until Render Free + Neon Free are connected).
 - **Hosted Email Delivery (`EMAIL_MODE=dev_sink`):** Self-service password reset tokens log safely to the redacted local dev sink without external SMTP/email spend; hosted email recovery remains blocked until a verified zero-cost domain email provider is connected.
 - **Hosted Object Storage (`STORAGE_MODE=seed_only`):** Deployed ephemeral instances disable user uploads cleanly and render committed seed PNGs cleanly (`local_dev` uploads supported on localhost).
 
 ## 13. Git Commits & Push Status
-- **Previous commits:** `c3b581c` (OpenAPI 3.1 contract, recovery UI, wishlist, bulk/branding/plan controls, full E2E), `72a6c50`, `fece0dc`, `4199815`, `0490a47`, `191da84`, `a5ebf6e`, `24856c0`, `8b4242b`, `8187460`, `82904af`, `efe9101`, `f94d98e`, `70dfadd`, `6b9fe7f`, `2adecc3`, `c8bbd70`, `75812ba`, `04dca41`, `21cb7ac`, `ebf6a3b`, `603e12f`, `4b6012e`.
-- **Current commit:** This commit (webhook `415` & durable rate limits across checkout/upload/search/webhooks, JPEG/WebP metadata stripping, Better Auth verification mail sink, `/stores/[slug]` Store JSON-LD, `/seller/team` ownership transfer UI + refund cap field, `/admin` provider webhook events + manual Reconcile + audit filtering + formula-safe `reports.csv`, bounded Windows PG shutdown helper, and zero-skip E2E suite).
+- **Previous commits:** `0b87b2a` (cross-platform `package-lock.json` fixing Linux `npm ci` + `vercel.json` `outputDirectory`), `d7097dd` (bounded PG shutdown helper + verified docs), `f0e4143`, `0ce99d0`, `c3b581c`, `72a6c50`, `fece0dc`, `4199815`, `0490a47`, `191da84`.
+- **Current commit:** This commit (record verified Vercel Hobby deployment `https://marketnest-eta.vercel.app` and Render/Neon zero-spend gate status in `CONTEXT.md`, `docs/cost-controls.md`, and `docs/progress.md`).
 - **Push status:** Ready to push to `https://github.com/ritik-raj-mehta/marketnest.git` (`main`).
 - **Uncommitted work:** None after this commit.
 

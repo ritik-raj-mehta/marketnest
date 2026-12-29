@@ -161,3 +161,11 @@
   - `npm run backup:drill` -> **649.3 KiB across 42 tables, 2475 rows restored into isolated `marketnest_restore_verify` (`0` mismatches)**
   - `npm run seed:demo` -> **Seeded cleanly (exit 0)**
 - **Next:** Owner-verified zero-card free-tier external hosting (Vercel Hobby, Render Free, Neon Free) when account credentials/CLIs are authenticated (`docs/cost-controls.md`, `docs/deployment.md`).
+
+## 2026-12-29 — Vercel Hobby Least-Privilege Verification, Lockfile Fix & Frontend Deploy
+- **Intent:** Verify the authenticated Vercel workspace (`rajmehta9835-5523`) is strictly on Hobby/Free with least-privilege access scoped exclusively to `marketnest` (`prj_kDKf9D7nlb7UJ1guov5qURrR6AeG`), diagnose & fix the initial Linux `npm ci` failure (`EUSAGE` missing optional `@esbuild/*` and platform binaries in `package-lock.json`), pin Node `22.x` + `outputDirectory: apps/web/.next`, configure public Hobby env vars (`NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_APP_NAME`, `APP_URL`), and deploy cleanly.
+- **Checks / Results:**
+  - Verified `team_cioCxtdbZcsP2x65lufAVgvV` plan is `hobby` (`excessBillingEnabled: false`, `buildMachineType: "basic"`, `elasticConcurrencyEnabled: false`).
+  - Regenerated cross-platform `package-lock.json` cleanly (`0` missing optional dependencies across Linux/macOS/Windows, exact core versions preserved) and committed/pushed `0b87b2a`.
+  - Vercel production deployment `dpl_dvzXRb2afU3g3P2TRcnGne6TiuMV` reached `READY` in `39s` at `https://marketnest-eta.vercel.app`.
+- **Next:** Verify **Neon Free** (PostgreSQL) and **Render Free** (confirming no payment card attached), deploy `marketnest-api` with `render.yaml`, set `API_URL` on Vercel (`marketnest`), and run hosted end-to-end smoke tests.

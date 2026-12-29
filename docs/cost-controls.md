@@ -23,7 +23,7 @@ Every external resource must be verified against official documentation and the 
   - Deployments: 100 / day; 1 concurrent build
 - **Overage Behaviour:** **No overage billing.** Hobby accounts cannot pay to bypass limits; exceeding limits pauses the affected feature/project until the usage cycle resets (typically 30 days).
 - **Selected Configuration (when deployed):** Personal Hobby workspace, free `.vercel.app` subdomain only, no credit card attached, image transformations kept minimal or unoptimized where appropriate for static demo assets.
-- **Account Inspection Status:** **Pending Phase 3** (requires verifying user's actual Vercel Hobby account before deployment).
+- **Account Inspection Status:** **Verified 2026-12-29** — Authenticated workspace `rajmehta9835-5523` (`team_cioCxtdbZcsP2x65lufAVgvV`) confirmed on **`hobby` (`$0/month`, `billing.status: "active"`, `trial: null`, `dataCache.excessBillingEnabled: false`, `buildMachineType: "basic"`, `elasticConcurrencyEnabled: false`)**. Least-privilege MCP scope granted to `marketnest` (`prj_kDKf9D7nlb7UJ1guov5qURrR6AeG`) only; live deployment verified `READY` at `https://marketnest-eta.vercel.app`.
 
 ### 2. Render — Free Web Service (Backend Express API)
 - **Official Sources:**
@@ -89,6 +89,6 @@ Before creating any external service in Phase 3:
 3. Record exact account tier, project names, region, and limits in this file.
 4. If any check fails or cannot be verified, **abort provisioning**, document the blocker here and in `CONTEXT.md`, and keep the repository deploy-ready locally.
 
-### Phase 3 Verification Outcome (2026-12-25)
-- **External Provisioning Status:** **Blocked cleanly (Zero-Spend Safeguard).** Neither `vercel`, `render`, nor `neonctl` CLIs or authenticated service credentials exist in this environment, so actual selected account/workspace plans (including verifying whether Render has a payment card attached) cannot be inspected directly.
-- **Action Taken:** Per the Strict Zero-Spend Rule, no external Vercel, Render, or Neon resources were provisioned. Deploy-ready manifests (`render.yaml`, `vercel.json`, `docs/deployment.md`, and `.env.example`) are committed and the full Next.js <-> Express <-> PostgreSQL proxy, host-only cookie, CSRF, and origin topology is verified locally.
+### Phase 3 Verification Outcome (Updated 2026-12-29)
+- **Vercel Hobby Frontend:** **VERIFIED & DEPLOYED (`READY`).** Team `rajmehta9835-5523` (`team_cioCxtdbZcsP2x65lufAVgvV`) confirmed on `hobby` (`excessBillingEnabled: false`, `buildMachineType: "basic"`, `elasticConcurrencyEnabled: false`, Node `22.x`). Project `marketnest` (`prj_kDKf9D7nlb7UJ1guov5qURrR6AeG`, least-privilege OAuth scope only) deployed cleanly from commit `0b87b2a` (`dpl_dvzXRb2afU3g3P2TRcnGne6TiuMV`) to `https://marketnest-eta.vercel.app`.
+- **Render Free API & Neon Free PostgreSQL:** **Pending owner verification.** Neither `render` nor `neonctl` CLIs/accounts are authenticated locally, and Chrome remote debugging (`DevToolsActivePort`) was unavailable to inspect the Render billing/cardless status and Neon Free project count. Per the Strict Zero-Spend Rule, Render and Neon resources were not created automatically. Once provisioned and verified free/cardless, set `API_URL` on Vercel (`marketnest`) to the Render `.onrender.com` URL and redeploy.
