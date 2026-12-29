@@ -2,5 +2,6 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
   "installCommand": "npm ci",
-  "buildCommand": "npm --workspace=@marketnest/contracts run build && npm --workspace=@marketnest/web run build"
+  "buildCommand": "npm --workspace=@marketnest/contracts run build && npm --workspace=@marketnest/web run build",
+  "outputDirectory": "apps/web/.next"
 }
